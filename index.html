@@ -45,7 +45,7 @@
       .no-print { display: none !important; }
     }
   </style>
-<style id="feol-live-scope">#btn-mode-operations,#btn-mode-split,button[onclick^="openBackendHub"]{display:none!important}</style>
+
 </head>
 <body class="bg-obsidian text-ivory antialiased min-h-screen flex flex-col">
 
@@ -69,16 +69,9 @@
         <span class="text-[7.5px] tracking-[0.24em] uppercase text-gold mt-0.5">Bengaluru · Haute Parfumerie</span>
       </a>
 
-      <!-- View Switcher -->
-      <div class="flex items-center bg-surface border border-line rounded-sm p-1 text-[10px] sm:text-[11px] uppercase tracking-[0.16em]">
-        <button id="btn-mode-storefront" onclick="setViewMode('storefront')" class="px-3 py-1.5 rounded-sm bg-gold text-obsidian font-semibold">Storefront</button>
-        <button id="btn-mode-operations" onclick="setViewMode('operations')" class="px-3 py-1.5 rounded-sm text-muted hover:text-ivory">Operations</button>
-        <button id="btn-mode-split" onclick="setViewMode('split')" class="hidden md:inline-flex px-3 py-1.5 rounded-sm text-muted hover:text-ivory">Split Dual-Sync</button>
-      </div>
-
+      <!-- Customer account and shopping actions -->
       <!-- Right Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="openBackendHub('console')" class="px-2.5 sm:px-3 py-2 border border-line hover:border-champagne text-[10px] uppercase tracking-widest text-gold rounded-sm whitespace-nowrap">API Hub</button>
         <div class="relative" id="account-menu-wrap">
           <button id="account-menu-trigger" onclick="toggleAccountMenu()" aria-expanded="false" class="px-2.5 sm:px-3 py-1.5 border border-line hover:border-gold text-left text-ivory rounded-sm whitespace-nowrap min-w-[112px]">
             <span class="block text-[9px] text-muted normal-case tracking-normal">Hello, <span id="account-greeting">sign in</span></span>
@@ -129,7 +122,7 @@
         <div class="relative z-10 text-center max-w-2xl mx-auto px-5 py-12">
           <p class="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">Bengaluru · Small-Batch Extraits</p>
           <h1 class="font-serif text-4xl sm:text-6xl font-light leading-tight mb-4">The Architecture <span class="italic text-gold">of Scent</span></h1>
-          <p class="text-xs sm:text-sm text-ivory/80 font-light mb-6">Macerated for ninety days with Kannauj botanicals, Mysore sandalwood, and aged agarwood. Pincode verification, secure order placement, and Cash on Delivery.</p>
+          <p class="text-xs sm:text-sm text-ivory/80 font-light mb-6">Discover refined compositions crafted with distinctive botanicals and precious woods. Enter your PIN code at checkout for automatic delivery-area lookup.</p>
           <div class="flex flex-wrap justify-center gap-3">
             <a href="#sf-catalogue" class="px-7 py-3 bg-gold text-obsidian text-[10.5px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:bg-gold-soft">Browse Catalogue</a>
             <button onclick="openQuizModal()" class="px-7 py-3 border border-gold/60 text-ivory text-[10.5px] uppercase tracking-[0.2em] rounded-sm hover:border-gold hover:text-gold">Scent Consultation</button>
@@ -160,42 +153,7 @@
       </div>
     </section>
 
-    <!-- Operations & Fulfillment OS Pane -->
-    <section id="pane-operations" class="bg-surface border border-line rounded-sm overflow-hidden flex flex-col">
-      <div class="px-4 py-3 bg-obsidian border-b border-line flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-[9.5px] uppercase tracking-[0.24em] text-gold">FEOL Operations &amp; Fulfillment OS</p>
-          <h2 class="font-serif text-2xl text-ivory">Bengaluru Atelier Control</h2>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="ops-role-select" onchange="switchOpsRole(this.value)" class="bg-elevated border border-gold/35 text-xs px-3 py-2 rounded-sm">
-            <option value="Admin">Admin</option>
-            <option value="Master Perfumer">Master Perfumer</option>
-            <option value="Warehouse Ops">Warehouse Ops</option>
-            <option value="Finance">Finance</option>
-          </select>
-          <button onclick="exportOpsJSON()" class="px-3 py-2 bg-elevated border border-line text-[10px] uppercase tracking-widest rounded-sm hover:border-gold">JSON</button>
-          <button onclick="exportOpsCSV()" class="px-3 py-2 bg-elevated border border-line text-[10px] uppercase tracking-widest rounded-sm hover:border-gold">CSV</button>
-          <button onclick="resetDemoDB()" class="px-3 py-2 bg-red-950/60 border border-red-500/40 text-red-300 text-[10px] uppercase tracking-widest rounded-sm">Reset DB</button>
-        </div>
-      </div>
 
-      <!-- Ops Sub-Tabs -->
-      <div class="flex overflow-x-auto gap-5 px-4 border-b border-line bg-elevated/60 text-[10.5px] uppercase tracking-[0.18em]">
-        <button data-otab="queue" onclick="switchOpsTab('queue')" class="ops-tab shrink-0 py-3 border-b-2 border-gold text-gold">Order Queue</button>
-        <button data-otab="batches" onclick="switchOpsTab('batches')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Maceration QA</button>
-        <button data-otab="materials" onclick="switchOpsTab('materials')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Materials &amp; Stock</button>
-        <button data-otab="pos" onclick="switchOpsTab('pos')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Purchase Orders</button>
-        <button data-otab="ledger" onclick="switchOpsTab('ledger')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Tax &amp; Duty Ledger</button>
-        <button data-otab="audit" onclick="switchOpsTab('audit')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Audit Log</button>
-      </div>
-
-      <!-- Ops KPIs -->
-      <div id="ops-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 border-b border-line"></div>
-
-      <!-- Ops Body -->
-      <div id="ops-body" class="p-4 sm:p-5 space-y-5 flex-1 overflow-y-auto"></div>
-    </section>
   </div>
 
   <!-- ===================================================================== -->
@@ -271,7 +229,7 @@
     <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
     <form onsubmit="submitStorefrontOrder(event)" class="relative z-10 bg-surface border border-gold/35 max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 rounded-sm grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div class="lg:col-span-7 space-y-3">
-        <h3 class="font-serif text-3xl">Bengaluru Dispatch Checkout</h3>
+        <h3 class="font-serif text-3xl">Delivery Address</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="co-name" required placeholder="Full Name" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
           <input id="co-email" required type="email" placeholder="Email Address" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
@@ -279,18 +237,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="co-phone" required placeholder="+91 98XXXXXXXX" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
           <div class="flex gap-1.5">
-            <input id="co-pincode" required maxlength="6" placeholder="Pincode (e.g. 560001)" class="flex-1 bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
-            <button type="button" onclick="checkPincodeServiceability()" class="px-3 py-2 border border-gold/50 text-[10px] uppercase text-gold rounded-sm">Check</button>
+            <input id="co-pincode" required maxlength="6" placeholder="6-digit PIN code" oninput="window.feolPincodeVerified=''" onblur="checkPincodeServiceability()" class="flex-1 bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+            <button type="button" onclick="checkPincodeServiceability()" class="px-3 py-2 border border-gold/50 text-[10px] uppercase text-gold rounded-sm">Find</button>
           </div>
         </div>
         <p id="pincode-result" class="text-[11px] text-emerald-400 hidden"></p>
         <input id="co-address" required placeholder="House / Flat, Street, Locality" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
-        <div class="grid grid-cols-2 gap-3">
-          <input id="co-city" required placeholder="City (e.g. Bengaluru)" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
-          <select id="co-state" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm">
-            <option>Karnataka</option><option>Maharashtra</option><option>Delhi</option><option>Punjab</option><option>Tamil Nadu</option><option>Telangana</option><option>West Bengal</option>
-          </select>
-        </div>
+        <input id="co-city" type="hidden" />
+        <input id="co-state" type="hidden" />
         <div class="pt-2">
           <p class="text-[10px] uppercase tracking-widest text-gold mb-2">Payment Method</p>
           <div class="bg-obsidian border border-gold/40 rounded-sm p-3 text-xs flex items-center gap-2"><input type="radio" name="co-pay" value="Cash on Delivery" checked required class="accent-[#C9A96E]" /> <span class="text-ivory">Cash on Delivery (COD)</span></div>
@@ -306,7 +260,7 @@
           <div class="flex justify-between text-muted"><span>Dispatch</span><span id="co-ship">₹0</span></div>
           <div class="flex justify-between text-xl font-serif text-gold pt-2 border-t border-line"><span>Total</span><span id="co-total">₹0</span></div>
         </div>
-        <button type="submit" class="w-full py-3.5 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm hover:bg-gold-soft">Place Order &amp; Sync Ops</button>
+        <button type="submit" class="w-full py-3.5 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm hover:bg-gold-soft">Place Order</button>
       </div>
     </form>
   </div>
@@ -390,37 +344,6 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- Real Backend Server & Live API Hub Modal                              -->
-  <!-- ===================================================================== -->
-  <div id="backend-hub-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-3 sm:p-5">
-    <div onclick="closeBackendHub()" class="absolute inset-0 bg-black/90 backdrop-blur-sm"></div>
-    <div class="relative z-10 bg-surface border border-gold/35 max-w-5xl w-full max-h-[92vh] flex flex-col rounded-sm overflow-hidden">
-      <div class="px-5 py-4 bg-obsidian border-b border-line flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-[9.5px] uppercase tracking-[0.24em] text-gold">Node.js · Express · SQLite · Webhooks</p>
-          <h3 class="font-serif text-2xl">FEOL Backend &amp; Integration Hub</h3>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="copyHubFile()" class="px-3 py-2 border border-gold/45 text-gold text-[10px] uppercase tracking-widest rounded-sm">Copy</button>
-          <button onclick="downloadHubFile()" class="px-3 py-2 bg-gold text-obsidian text-[10px] font-semibold uppercase tracking-widest rounded-sm">Download</button>
-          <button onclick="closeBackendHub()" class="text-muted hover:text-ivory p-2">✕</button>
-        </div>
-      </div>
-
-      <div class="flex overflow-x-auto gap-4 px-5 border-b border-line bg-elevated/60 text-[10.5px] uppercase tracking-widest">
-        <button data-htab="console" onclick="switchHubTab('console')" class="hub-tab shrink-0 py-3 border-b-2 border-gold text-gold">Live API Runner</button>
-        <button data-htab="integrations" onclick="switchHubTab('integrations')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">Integrations &amp; Keys</button>
-        <button data-htab="server.js" onclick="switchHubTab('server.js')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">server.js</button>
-        <button data-htab="schema.sql" onclick="switchHubTab('schema.sql')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">schema.sql</button>
-        <button data-htab="package.json" onclick="switchHubTab('package.json')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">package.json</button>
-        <button data-htab=".env.example" onclick="switchHubTab('.env.example')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">.env.example</button>
-        <button data-htab="docker-compose.yml" onclick="switchHubTab('docker-compose.yml')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">docker-compose.yml</button>
-      </div>
-
-      <div id="hub-body" class="flex-1 overflow-auto p-5 space-y-4"></div>
-    </div>
-  </div>
-
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-elevated border border-gold/60 px-5 py-3 text-[10.5px] uppercase tracking-widest rounded-sm opacity-0 pointer-events-none transition-all"></div>
 
@@ -679,50 +602,25 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2600);
     }
 
-    function setViewMode(mode) {
-      state.viewMode = mode;
+    function setViewMode() {
       const root = document.getElementById('workspace-root');
-      const sf = document.getElementById('pane-storefront');
-      const ops = document.getElementById('pane-operations');
-      ['storefront', 'operations', 'split'].forEach(m => {
-        const b = document.getElementById('btn-mode-' + m);
-        if (!b) return;
-        b.className = b.className.replace('bg-gold text-obsidian font-semibold', 'text-muted hover:text-ivory');
-        if (m === mode) b.className = `${m === 'split' ? 'hidden md:inline-flex ' : ''}px-3 py-1.5 rounded-sm bg-gold text-obsidian font-semibold`;
-        else b.className = `${m === 'split' ? 'hidden md:inline-flex ' : ''}px-3 py-1.5 rounded-sm text-muted hover:text-ivory`;
-      });
-      if (mode === 'split') {
-        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 xl:grid-cols-2 gap-5 p-3 sm:p-5';
-        sf.classList.remove('hidden'); ops.classList.remove('hidden');
-      } else if (mode === 'operations') {
-        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-5 p-3 sm:p-5';
-        sf.classList.add('hidden'); ops.classList.remove('hidden');
-      } else {
-        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-5 p-3 sm:p-5';
-        sf.classList.remove('hidden'); ops.classList.add('hidden');
-      }
+      const storefront = document.getElementById('pane-storefront');
+      root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-5 p-3 sm:p-5';
+      storefront.classList.remove('hidden');
     }
 
     async function syncAllData() {
-      const [p, o, b, m, po, a] = await Promise.all([
+      const [products, orders] = await Promise.all([
         UnifiedAPI.request('/api/products'),
-        UnifiedAPI.request('/api/orders'),
-        UnifiedAPI.request('/api/ops/batches'),
-        UnifiedAPI.request('/api/ops/materials'),
-        UnifiedAPI.request('/api/ops/purchase-orders'),
-        UnifiedAPI.request('/api/audit')
+        UnifiedAPI.request('/api/orders')
       ]);
-      state.products = p.data || [];
-      state.orders = o.data || [];
-      state.batches = b.data || [];
-      state.materials = m.data || [];
-      state.pos = po.data || [];
-      state.audit = a.data || [];
-      document.getElementById('sf-order-badge').textContent = `${state.orders.length} Active Orders`;
-      document.getElementById('bridge-status-text').textContent = `Live Supabase Database · Connected`;
+      state.products = products.data || [];
+      state.orders = orders.data || [];
+      const badge = document.getElementById('sf-order-badge');
+      if (badge) badge.textContent = 'Discover your next signature scent';
+      document.getElementById('bridge-status-text').textContent = 'FEOL Customer Store · Connected';
       renderStorefrontProducts();
       renderCart();
-      renderOperations();
     }
 
     function renderStorefrontProducts() {
@@ -800,19 +698,42 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     function openCart() { document.getElementById('cart-drawer').classList.remove('hidden'); }
     function closeCart() { document.getElementById('cart-drawer').classList.add('hidden'); }
 
-    function checkPincodeServiceability() {
+    async function checkPincodeServiceability() {
       const pin = (document.getElementById('co-pincode').value || '').trim();
       const el = document.getElementById('pincode-result');
+      const cityField = document.getElementById('co-city');
+      const stateField = document.getElementById('co-state');
+      window.feolPincodeVerified = '';
+      cityField.value = '';
+      stateField.value = '';
       el.classList.remove('hidden');
-      if (/^[1-9][0-9]{5}$/.test(pin)) {
-        const sameDay = pin.startsWith('560');
-        el.className = 'text-[11px] text-emerald-400';
-        el.textContent = sameDay ? `Pincode ${pin}: Same-day Bengaluru courier serviceable.` : `Pincode ${pin}: Air dispatch serviceable (2–4 working days).`;
-      } else {
+      if (!/^[1-9][0-9]{5}$/.test(pin)) {
         el.className = 'text-[11px] text-amber-400';
-        el.textContent = 'Enter a valid 6-digit Indian Pincode.';
+        el.textContent = 'Enter a valid 6-digit Indian PIN code.';
+        return false;
+      }
+      el.className = 'text-[11px] text-muted';
+      el.textContent = 'Finding delivery area…';
+      try {
+        const response = await fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pin));
+        if (!response.ok) throw new Error('PIN lookup unavailable');
+        const data = await response.json();
+        const office = data?.[0]?.Status === 'Success' ? data[0].PostOffice?.[0] : null;
+        if (!office) throw new Error('PIN code not found');
+        cityField.value = office.District || office.Block || office.Name || '';
+        stateField.value = office.State || '';
+        if (!cityField.value || !stateField.value) throw new Error('Area details unavailable');
+        window.feolPincodeVerified = pin;
+        el.className = 'text-[11px] text-emerald-400';
+        el.textContent = 'Delivery area found: ' + cityField.value + ', ' + stateField.value + '.';
+        return true;
+      } catch (error) {
+        el.className = 'text-[11px] text-amber-400';
+        el.textContent = 'Could not find this PIN code. Check it and try again.';
+        return false;
       }
     }
+
     function openCheckoutModal() {
       closeCart();
       const { sub, disc, tax, ship, total } = calcCart();
@@ -826,14 +747,16 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     async function submitStorefrontOrder(e) {
       e.preventDefault();
       const {sub,disc,tax,ship,total}=calcCart();
+      const pin = document.getElementById('co-pincode').value.trim();
+      if (window.feolPincodeVerified !== pin && !(await checkPincodeServiceability())) return showToast('Please enter a valid PIN code and wait for the area lookup.');
       const payMethod=document.querySelector('input[name="co-pay"]:checked')?.value||'Cash on Delivery';
       if(payMethod!=='Cash on Delivery') return showToast('Only Cash on Delivery is available.');
       const res=await UnifiedAPI.request('/api/orders',{method:'POST',body:{
         customerName:document.getElementById('co-name').value,
         email:document.getElementById('co-email').value,
         phone:document.getElementById('co-phone').value,
-        pincode:document.getElementById('co-pincode').value,
-        address:`${document.getElementById('co-address').value}, ${document.getElementById('co-city').value}, ${document.getElementById('co-state').value} - ${document.getElementById('co-pincode').value}`,
+        pincode:pin,
+        address:`${document.getElementById('co-address').value}, ${document.getElementById('co-city').value}, ${document.getElementById('co-state').value} - ${pin}`,
         payMethod:'Cash on Delivery',couponCode:state.coupon,vials:[...state.vials],items:[...state.cart]
       }});
       if(res.status!==201) return showToast(res.data?.error||'Order could not be placed.');
