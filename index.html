@@ -107,6 +107,35 @@
     }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
 
+
+    /* Aurae-inspired editorial refinement — original FEOL visual language */
+    .feol-signature-story{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(22px,6vw,90px);margin:0 clamp(8px,2vw,24px) 70px;padding:clamp(28px,5vw,64px);min-height:430px;background:linear-gradient(115deg,#e9e1d2 0%,#d8cbb4 55%,#b9a98c 100%);color:#1c1a16;overflow:hidden;position:relative}
+    .feol-signature-story:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
+    .feol-story-copy{position:relative;z-index:2;max-width:480px}
+    .feol-kicker{font-size:9px;letter-spacing:.3em;color:#80633b;margin-bottom:22px}
+    .feol-story-copy h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(43px,5.4vw,72px);line-height:.9;font-weight:400;letter-spacing:-.035em;margin:0 0 22px}
+    .feol-story-copy h2 em{color:#8b6a3c;font-weight:400}
+    .feol-story-copy>p:not(.feol-kicker){font-size:12px;line-height:2;color:#51483b;max-width:390px;margin-bottom:28px}
+    .feol-story-copy>a{display:inline-flex;gap:22px;align-items:center;border-bottom:1px solid #8c7048;padding:0 0 9px;color:#3a3023;font-size:9px;letter-spacing:.2em;font-weight:600}
+    .feol-story-copy>a span{font-size:15px}
+    .feol-bottle-stage{position:relative;min-height:365px;display:flex;align-items:center;justify-content:center}
+    .feol-stage-glow{position:absolute;width:75%;height:75%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,250,233,.82),rgba(255,255,255,0) 68%);filter:blur(9px)}
+    .feol-bottle-art{position:relative;z-index:1;width:min(100%,340px);height:390px;overflow:visible;filter:drop-shadow(0 22px 22px rgba(45,34,18,.22));animation:feolBottleFloat 6s ease-in-out infinite}
+    .feol-bottle-caption{position:absolute;bottom:0;z-index:2;font-size:8px;letter-spacing:.24em;color:#756044}
+    @keyframes feolBottleFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+    #sf-catalogue{padding-top:14px}
+    #sf-catalogue h2{color:#f2eadc}
+    #sf-product-grid>article{background:#e9e2d6;border:1px solid rgba(201,169,110,.32);color:#211d17;box-shadow:0 10px 30px rgba(0,0,0,.16)}
+    #sf-product-grid>article>div:first-child{background:linear-gradient(145deg,#e5ddcf,#c9bca7)}
+    #sf-product-grid>article h3{color:#211d17}
+    #sf-product-grid>article p{color:#756a5a}
+    #sf-product-grid>article button{color:#352b1d;border-color:#9d7b4b}
+    #sf-product-grid>article button:hover:not(:disabled){background:#b38d56;color:#fffaf0}
+    #sf-product-grid>article [class*=bg-obsidian]{background:rgba(24,22,18,.88)}
+    #sf-search,#sf-category{background:#171512;color:#f4eee3}
+    @media(max-width:760px){.feol-signature-story{grid-template-columns:1fr;gap:4px;margin:0 0 44px;padding:34px 24px 26px}.feol-story-copy h2{font-size:54px}.feol-bottle-stage{min-height:330px}.feol-bottle-art{height:335px;width:270px}.feol-bottle-caption{bottom:1px}}
+    @media(prefers-reduced-motion:reduce){.feol-bottle-art{animation:none}}
+
   </style>
 
 </head>
@@ -192,6 +221,43 @@
           </div>
         </div>
       </div>
+
+      <!-- FEOL signature bottle editorial feature -->
+      <section class="feol-signature-story" aria-label="The FEOL signature bottle">
+        <div class="feol-story-copy">
+          <p class="feol-kicker">THE SIGNATURE OBJECT · FEOL</p>
+          <h2>A different kind<br><em>of presence.</em></h2>
+          <p>Designed to be recognised. Composed to be remembered. Discover the FEOL signature bottle: architectural glass, a sculpted crown and a quiet champagne-gold detail.</p>
+          <a href="#sf-catalogue">DISCOVER THE COLLECTION <span>↗</span></a>
+        </div>
+        <div class="feol-bottle-stage" aria-label="Original FEOL architectural perfume bottle illustration">
+          <div class="feol-stage-glow"></div>
+          <svg class="feol-bottle-art" viewBox="0 0 360 470" role="img" aria-label="A sculptural rectangular FEOL perfume bottle with faceted shoulders and a champagne-gold cap">
+            <defs>
+              <linearGradient id="feolGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf5" stop-opacity=".96"/><stop offset=".28" stop-color="#c9bda5" stop-opacity=".52"/><stop offset=".58" stop-color="#f8f1df" stop-opacity=".88"/><stop offset="1" stop-color="#88785d" stop-opacity=".68"/></linearGradient>
+              <linearGradient id="feolGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e4b9"/><stop offset=".48" stop-color="#b58c4e"/><stop offset="1" stop-color="#f2dba7"/></linearGradient>
+              <linearGradient id="feolLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7a56d" stop-opacity=".35"/><stop offset="1" stop-color="#9c7138" stop-opacity=".72"/></linearGradient>
+              <filter id="feolShadow" x="-40%" y="-30%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+            </defs>
+            <ellipse cx="180" cy="423" rx="105" ry="18" fill="#000" opacity=".34" filter="url(#feolShadow)"/>
+            <path d="M146 66 L214 66 L220 105 L244 127 L258 153 L258 375 Q258 397 236 401 L124 401 Q102 397 102 375 L102 153 L116 127 L140 105 Z" fill="url(#feolGlass)" stroke="#f6e8c9" stroke-opacity=".82" stroke-width="2"/>
+            <path d="M115 158 L245 158 L245 370 Q245 385 230 388 L130 388 Q115 385 115 370 Z" fill="url(#feolLiquid)" opacity=".86"/>
+            <path d="M140 105 L220 105 L244 127 L258 153 L102 153 L116 127 Z" fill="#d9c9a9" fill-opacity=".35" stroke="#fff7e5" stroke-opacity=".58"/>
+            <path d="M124 168 L124 360" stroke="#fff" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
+            <path d="M236 174 L236 360" stroke="#fff" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
+            <path d="M145 64 L215 64 L211 36 L149 36 Z" fill="url(#feolGold)" stroke="#f5e5c4" stroke-width="1.5"/>
+            <path d="M149 36 L156 20 L204 20 L211 36 Z" fill="url(#feolGold)" stroke="#f5e5c4" stroke-width="1.5"/>
+            <path d="M157 20 L203 20 L199 11 L161 11 Z" fill="#f1dfb7"/>
+            <rect x="136" y="222" width="88" height="82" rx="1" fill="#171612" fill-opacity=".9" stroke="#d2b47e" stroke-opacity=".9"/>
+            <text x="180" y="254" text-anchor="middle" fill="#f4ead6" font-family="Georgia,serif" font-size="25" letter-spacing="5">FEOL</text>
+            <path d="M157 267 H203" stroke="#c9a96e" stroke-width="1"/>
+            <text x="180" y="283" text-anchor="middle" fill="#d8c6a4" font-family="Arial,sans-serif" font-size="6.5" letter-spacing="2.4">HAUTE PARFUMERIE</text>
+            <path d="M102 153 L116 127 L140 105 L146 66" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2"/>
+            <path d="M258 153 L244 127 L220 105 L214 66" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2"/>
+          </svg>
+          <span class="feol-bottle-caption">THE FEOL SIGNATURE · SCULPTED GLASS</span>
+        </div>
+      </section>
 
       <!-- Catalogue Controls -->
       <div id="sf-catalogue" class="p-4 sm:p-6 space-y-6">
