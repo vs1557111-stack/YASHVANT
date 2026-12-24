@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en-IN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FEOL — Unified Commerce &amp; Operations Platform (Bengaluru)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A09',
+            surface: '#141311',
+            elevated: '#1D1B18',
+            ivory: '#FAF8F4',
+            gold: '#C9A96E',
+            'gold-soft': '#DFC492',
+            muted: '#968F82',
+            line: 'rgba(201, 169, 110, 0.2)',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { background: #0A0A09; color: #FAF8F4; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    ::selection { background: #C9A96E; color: #0A0A09; }
+    .glass { background: rgba(10, 10, 9, 0.86); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(201,169,110,0.18); }
+    .drawer-panel { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-print, #invoice-print * { visibility: visible; }
+      #invoice-print { position: fixed; inset: 0; background: #fff !important; color: #111 !important; padding: 24px !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-ivory antialiased min-h-screen flex flex-col">
+
+  <!-- Top Utility Bar -->
+  <div class="bg-surface border-b border-line text-[10px] tracking-[0.2em] uppercase text-muted py-2 px-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="bridge-status-text">Bridge: Browser IndexedDB API · Live Sync Active</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-gold">Bengaluru Atelier · INR (₹)</span>
+      <span class="hidden sm:inline">Complimentary Dispatch above ₹4,999</span>
+    </div>
+  </div>
+
+  <!-- Primary Platform Header -->
+  <header class="sticky top-0 z-40 glass">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-2">
+      <a href="#" onclick="setViewMode('storefront')" class="flex flex-col leading-none shrink-0">
+        <span class="font-serif text-2xl sm:text-3xl tracking-[0.3em] text-ivory font-normal">FEOL</span>
+        <span class="text-[7.5px] tracking-[0.24em] uppercase text-gold mt-0.5">Bengaluru · Haute Parfumerie</span>
+      </a>
+
+      <!-- View Switcher -->
+      <div class="flex items-center bg-surface border border-line rounded-sm p-1 text-[10px] sm:text-[11px] uppercase tracking-[0.16em]">
+        <button id="btn-mode-storefront" onclick="setViewMode('storefront')" class="px-3 py-1.5 rounded-sm bg-gold text-obsidian font-semibold">Storefront</button>
+        <button id="btn-mode-operations" onclick="setViewMode('operations')" class="px-3 py-1.5 rounded-sm text-muted hover:text-ivory">Operations</button>
+        <button id="btn-mode-split" onclick="setViewMode('split')" class="hidden md:inline-flex px-3 py-1.5 rounded-sm text-muted hover:text-ivory">Split Dual-Sync</button>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openBackendHub('console')" class="px-2.5 sm:px-3 py-2 border border-line hover:border-champagne text-[10px] uppercase tracking-widest text-gold rounded-sm whitespace-nowrap">API Hub</button>
+        <button onclick="openAuthModal()" class="px-2.5 sm:px-3 py-2 border border-line hover:border-gold text-[10px] uppercase tracking-widest text-ivory rounded-sm whitespace-nowrap">
+          <span id="account-label">Sign In</span>
+        </button>
+        <button onclick="openCart()" class="relative px-3 py-2 bg-elevated border border-gold/40 hover:border-gold text-[10px] uppercase tracking-widest text-ivory rounded-sm flex items-center gap-1.5">
+          <span>Bag</span>
+          <span id="bag-count" class="px-1.5 py-0.5 bg-gold text-obsidian rounded-full font-semibold text-[9px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Split / Single Workspace Container -->
+  <div id="workspace-root" class="flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-6 p-3 sm:p-5 lg:p-6">
+    <!-- Storefront Pane -->
+    <section id="pane-storefront" class="bg-obsidian border border-line rounded-sm overflow-hidden flex flex-col">
+      <div class="px-4 py-2.5 bg-surface border-b border-line flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">
+        <span class="text-gold">Customer Storefront · Catalogue</span>
+        <div class="flex items-center gap-3">
+          <button onclick="openQuizModal()" class="text-muted hover:text-gold">Scent Finder</button>
+          <span id="sf-order-badge" class="text-emerald-300">0 Active Orders</span>
+        </div>
+      </div>
+
+      <!-- Ambient Video Hero -->
+      <div class="relative min-h-[380px] sm:min-h-[460px] flex items-center justify-center overflow-hidden border-b border-line">
+        <video autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1600&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60">
+          <source src="https://videos.pexels.com/video-files/6621359/6621359-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/75 via-obsidian/45 to-obsidian"></div>
+        <div class="relative z-10 text-center max-w-2xl mx-auto px-5 py-12">
+          <p class="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">Bengaluru · Small-Batch Extraits</p>
+          <h1 class="font-serif text-4xl sm:text-6xl font-light leading-tight mb-4">The Architecture <span class="italic text-gold">of Scent</span></h1>
+          <p class="text-xs sm:text-sm text-ivory/80 font-light mb-6">Macerated for ninety days with Kannauj botanicals, Mysore sandalwood, and aged agarwood. Instant Pincode check, UPI/NEFT/Card settlement, and live dispatch tracking.</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <a href="#sf-catalogue" class="px-7 py-3 bg-gold text-obsidian text-[10.5px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:bg-gold-soft">Browse Catalogue</a>
+            <button onclick="openQuizModal()" class="px-7 py-3 border border-gold/60 text-ivory text-[10.5px] uppercase tracking-[0.2em] rounded-sm hover:border-gold hover:text-gold">Scent Consultation</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalogue Controls -->
+      <div id="sf-catalogue" class="p-4 sm:p-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-gold">FEOL Catalogue</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-light">Signature Compositions</h2>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="sf-search" oninput="renderStorefrontProducts()" placeholder="Search flacon or accord..." class="bg-surface border border-line rounded-sm px-3 py-2.5 text-xs text-ivory focus:outline-none focus:border-gold" />
+            <select id="sf-category" onchange="renderStorefrontProducts()" class="bg-surface border border-line rounded-sm px-3 py-2.5 text-xs text-ivory focus:outline-none focus:border-gold">
+              <option value="all">All Categories</option>
+              <option value="Extrait de Parfum">Extrait de Parfum</option>
+              <option value="Eau de Parfum">Eau de Parfum</option>
+              <option value="Discovery Sets">Discovery Sets</option>
+              <option value="Home Rituals">Home Rituals</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="sf-product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- Operations & Fulfillment OS Pane -->
+    <section id="pane-operations" class="bg-surface border border-line rounded-sm overflow-hidden flex flex-col">
+      <div class="px-4 py-3 bg-obsidian border-b border-line flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[9.5px] uppercase tracking-[0.24em] text-gold">FEOL Operations &amp; Fulfillment OS</p>
+          <h2 class="font-serif text-2xl text-ivory">Bengaluru Atelier Control</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ops-role-select" onchange="switchOpsRole(this.value)" class="bg-elevated border border-gold/35 text-xs px-3 py-2 rounded-sm">
+            <option value="Admin">Admin</option>
+            <option value="Master Perfumer">Master Perfumer</option>
+            <option value="Warehouse Ops">Warehouse Ops</option>
+            <option value="Finance">Finance</option>
+          </select>
+          <button onclick="exportOpsJSON()" class="px-3 py-2 bg-elevated border border-line text-[10px] uppercase tracking-widest rounded-sm hover:border-gold">JSON</button>
+          <button onclick="exportOpsCSV()" class="px-3 py-2 bg-elevated border border-line text-[10px] uppercase tracking-widest rounded-sm hover:border-gold">CSV</button>
+          <button onclick="resetDemoDB()" class="px-3 py-2 bg-red-950/60 border border-red-500/40 text-red-300 text-[10px] uppercase tracking-widest rounded-sm">Reset DB</button>
+        </div>
+      </div>
+
+      <!-- Ops Sub-Tabs -->
+      <div class="flex overflow-x-auto gap-5 px-4 border-b border-line bg-elevated/60 text-[10.5px] uppercase tracking-[0.18em]">
+        <button data-otab="queue" onclick="switchOpsTab('queue')" class="ops-tab shrink-0 py-3 border-b-2 border-gold text-gold">Order Queue</button>
+        <button data-otab="batches" onclick="switchOpsTab('batches')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Maceration QA</button>
+        <button data-otab="materials" onclick="switchOpsTab('materials')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Materials &amp; Stock</button>
+        <button data-otab="pos" onclick="switchOpsTab('pos')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Purchase Orders</button>
+        <button data-otab="ledger" onclick="switchOpsTab('ledger')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Tax &amp; Duty Ledger</button>
+        <button data-otab="audit" onclick="switchOpsTab('audit')" class="ops-tab shrink-0 py-3 border-b-2 border-transparent text-muted hover:text-ivory">Audit Log</button>
+      </div>
+
+      <!-- Ops KPIs -->
+      <div id="ops-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 border-b border-line"></div>
+
+      <!-- Ops Body -->
+      <div id="ops-body" class="p-4 sm:p-5 space-y-5 flex-1 overflow-y-auto"></div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Quick-View Modal                                                      -->
+  <!-- ===================================================================== -->
+  <div id="qv-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeQuickView()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-surface border border-gold/35 max-w-3xl w-full grid grid-cols-1 md:grid-cols-12 rounded-sm overflow-hidden">
+      <button onclick="closeQuickView()" class="absolute top-3 right-3 z-20 bg-obsidian/80 px-2.5 py-1.5 text-xs rounded-sm hover:bg-gold hover:text-obsidian">✕</button>
+      <img id="qv-img" src="" alt="" class="md:col-span-5 w-full h-64 md:h-full object-cover" />
+      <div class="md:col-span-7 p-6 flex flex-col justify-between space-y-4">
+        <div>
+          <p id="qv-family" class="text-[10px] uppercase tracking-[0.22em] text-gold"></p>
+          <h3 id="qv-title" class="font-serif text-3xl text-ivory mt-0.5"></h3>
+          <p id="qv-desc" class="text-xs text-muted mt-2 leading-relaxed"></p>
+          <div class="mt-4 pt-3 border-t border-line space-y-1.5 text-xs">
+            <p><span class="text-muted">Top:</span> <span id="qv-top"></span></p>
+            <p><span class="text-muted">Heart:</span> <span id="qv-heart"></span></p>
+            <p><span class="text-muted">Base:</span> <span id="qv-base"></span></p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div id="qv-sizes" class="flex flex-wrap gap-2"></div>
+          <button id="qv-add" class="w-full py-3 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm hover:bg-gold-soft">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Scent Finder Quiz Modal                                               -->
+  <!-- ===================================================================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeQuizModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div id="quiz-box" class="relative z-10 bg-surface border border-gold/35 max-w-xl w-full p-6 sm:p-8 rounded-sm space-y-5"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Shopping Bag Drawer                                                   -->
+  <!-- ===================================================================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-surface border-l border-gold/30 flex flex-col drawer-panel">
+      <div class="p-5 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-2xl">Shopping Bag</h3>
+        <button onclick="closeCart()" class="text-muted hover:text-ivory p-2">✕</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="cart-items" class="space-y-3"></div>
+        <div class="pt-3 border-t border-line space-y-2">
+          <p class="text-[10px] uppercase tracking-widest text-gold">Complimentary 2 ml Vials (<span id="vial-count">0</span>/2)</p>
+          <div id="vial-options" class="grid grid-cols-2 gap-2"></div>
+        </div>
+        <div class="pt-3 border-t border-line flex gap-2">
+          <input id="promo-code-input" placeholder="Code: FEOL10 / ATELIER500" class="flex-1 bg-obsidian border border-line px-3 py-2 text-xs uppercase rounded-sm" />
+          <button onclick="applyPromo()" class="px-4 py-2 border border-gold text-gold text-[10px] uppercase tracking-widest rounded-sm">Apply</button>
+        </div>
+        <p id="promo-msg" class="text-[11px] text-emerald-400 hidden"></p>
+      </div>
+      <div class="p-5 bg-obsidian border-t border-line space-y-3 text-xs">
+        <div class="flex justify-between text-muted"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+        <div class="flex justify-between text-emerald-400"><span>Privilege Reduction</span><span id="cart-discount">-₹0</span></div>
+        <div class="flex justify-between text-base font-serif text-gold pt-2 border-t border-line"><span>Estimated Total</span><span id="cart-total">₹0</span></div>
+        <button id="open-checkout-btn" onclick="openCheckoutModal()" class="w-full py-3.5 bg-gold text-obsidian font-semibold uppercase tracking-widest rounded-sm disabled:opacity-40">Proceed to Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Checkout Modal (Pincode Check, UPI/Card/NetBanking/Cheque-NEFT/COD)  -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <form onsubmit="submitStorefrontOrder(event)" class="relative z-10 bg-surface border border-gold/35 max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 rounded-sm grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-3">
+        <h3 class="font-serif text-3xl">Bengaluru Dispatch Checkout</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="co-name" required placeholder="Full Name" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+          <input id="co-email" required type="email" placeholder="Email Address" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="co-phone" required placeholder="+91 98XXXXXXXX" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+          <div class="flex gap-1.5">
+            <input id="co-pincode" required maxlength="6" placeholder="Pincode (e.g. 560001)" class="flex-1 bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+            <button type="button" onclick="checkPincodeServiceability()" class="px-3 py-2 border border-gold/50 text-[10px] uppercase text-gold rounded-sm">Check</button>
+          </div>
+        </div>
+        <p id="pincode-result" class="text-[11px] text-emerald-400 hidden"></p>
+        <input id="co-address" required placeholder="House / Flat, Street, Locality" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="co-city" required placeholder="City (e.g. Bengaluru)" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+          <select id="co-state" class="bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm">
+            <option>Karnataka</option><option>Maharashtra</option><option>Delhi</option><option>Punjab</option><option>Tamil Nadu</option><option>Telangana</option><option>West Bengal</option>
+          </select>
+        </div>
+        <div class="pt-2">
+          <p class="text-[10px] uppercase tracking-widest text-gold mb-2">Settlement Method</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="UPI / QR" checked class="accent-[#C9A96E]" />UPI / QR</label>
+            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Card" class="accent-[#C9A96E]" />Card</label>
+            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="NetBanking" class="accent-[#C9A96E]" />NetBanking</label>
+            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Cheque/NEFT" class="accent-[#C9A96E]" />Cheque/NEFT</label>
+            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Cash on Delivery" class="accent-[#C9A96E]" />COD</label>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-5 bg-obsidian border border-line p-4 rounded-sm flex flex-col justify-between space-y-4">
+        <div class="space-y-2 text-xs">
+          <p class="text-[10px] uppercase tracking-widest text-gold border-b border-line pb-2">Tax Summary</p>
+          <div id="co-summary-items" class="space-y-1 max-h-36 overflow-y-auto"></div>
+          <div class="flex justify-between text-muted pt-2 border-t border-line"><span>Subtotal</span><span id="co-sub">₹0</span></div>
+          <div class="flex justify-between text-emerald-400"><span>Reduction</span><span id="co-disc">-₹0</span></div>
+          <div class="flex justify-between text-muted"><span>Taxes &amp; Duties (18%)</span><span id="co-tax">₹0</span></div>
+          <div class="flex justify-between text-muted"><span>Dispatch</span><span id="co-ship">₹0</span></div>
+          <div class="flex justify-between text-xl font-serif text-gold pt-2 border-t border-line"><span>Total</span><span id="co-total">₹0</span></div>
+        </div>
+        <button type="submit" class="w-full py-3.5 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm hover:bg-gold-soft">Place Order &amp; Sync Ops</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Printable Commercial Invoice Modal                                    -->
+  <!-- ===================================================================== -->
+  <div id="invoice-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+    <div onclick="closeInvoice()" class="absolute inset-0 bg-black/85 backdrop-blur-sm no-print"></div>
+    <div id="invoice-print" class="relative z-10 bg-ivory text-obsidian max-w-2xl w-full p-7 rounded-sm space-y-5">
+      <div class="flex justify-between items-start border-b border-stone-300 pb-4">
+        <div>
+          <h3 class="font-serif text-3xl tracking-[0.25em]">FEOL</h3>
+          <p class="text-[10px] uppercase tracking-widest text-stone-600">Commercial Invoice · Lavelle Road, Bengaluru 560001</p>
+        </div>
+        <div class="text-right text-xs">
+          <p id="inv-id" class="font-semibold"></p>
+          <p id="inv-date" class="text-stone-600"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 text-xs">
+        <div><p class="text-[10px] uppercase text-stone-500">Recipient</p><p id="inv-customer" class="font-semibold"></p><p id="inv-address" class="text-stone-700"></p></div>
+        <div class="text-right"><p class="text-[10px] uppercase text-stone-500">Settlement &amp; AWB</p><p id="inv-pay" class="font-semibold"></p><p id="inv-awb" class="text-stone-700"></p></div>
+      </div>
+      <table class="w-full text-xs border-collapse">
+        <thead><tr class="border-y border-stone-300 text-left text-[10px] uppercase text-stone-600"><th class="py-2">Composition</th><th class="py-2">Format</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Amount</th></tr></thead>
+        <tbody id="inv-rows" class="divide-y divide-stone-200"></tbody>
+      </table>
+      <div class="max-w-xs ml-auto text-xs space-y-1 border-t border-stone-300 pt-3">
+        <div class="flex justify-between"><span>Subtotal</span><span id="inv-sub"></span></div>
+        <div class="flex justify-between"><span>Taxes &amp; Duties</span><span id="inv-tax"></span></div>
+        <div class="flex justify-between"><span>Dispatch</span><span id="inv-ship"></span></div>
+        <div class="flex justify-between font-semibold text-base border-t border-obsidian pt-2"><span>Total Settled</span><span id="inv-total"></span></div>
+      </div>
+      <div class="pt-4 border-t border-stone-300 flex items-center justify-between text-xs">
+        <span class="italic font-serif text-stone-600">Authorised Signatory · FEOL Bengaluru</span>
+        <div class="flex gap-2 no-print">
+          <button onclick="window.print()" class="px-4 py-2 bg-obsidian text-gold uppercase text-[10px] tracking-widest rounded-sm">Print</button>
+          <button onclick="closeInvoice()" class="px-4 py-2 border border-obsidian uppercase text-[10px] tracking-widest rounded-sm">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Auth Modal (PBKDF2-SHA256 + Bearer Token)                             -->
+  <!-- ===================================================================== -->
+  <div id="auth-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4">
+    <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <form onsubmit="handleAuthSubmit(event)" class="relative z-10 bg-surface border border-gold/35 max-w-md w-full p-6 rounded-sm space-y-4">
+      <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">FEOL Client Registry</h3><button type="button" onclick="closeAuthModal()" class="text-muted">✕</button></div>
+      <input id="auth-email" required type="email" placeholder="Email" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+      <input id="auth-pass" required type="password" placeholder="Passphrase" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
+      <button class="w-full py-3 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm">Authenticate</button>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
+        <button type="button" onclick="fillAuth('arya@example.com','feol123')" class="py-2 border border-line text-[10px] uppercase rounded-sm">Client (arya@example.com)</button>
+        <button type="button" onclick="fillAuth('admin@feol.com','feoladmin')" class="py-2 border border-gold/40 text-gold text-[10px] uppercase rounded-sm">Admin (admin@feol.com)</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Real Backend Server & Live API Hub Modal                              -->
+  <!-- ===================================================================== -->
+  <div id="backend-hub-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeBackendHub()" class="absolute inset-0 bg-black/90 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-surface border border-gold/35 max-w-5xl w-full max-h-[92vh] flex flex-col rounded-sm overflow-hidden">
+      <div class="px-5 py-4 bg-obsidian border-b border-line flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-[9.5px] uppercase tracking-[0.24em] text-gold">Node.js · Express · SQLite · Webhooks</p>
+          <h3 class="font-serif text-2xl">FEOL Backend &amp; Integration Hub</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyHubFile()" class="px-3 py-2 border border-gold/45 text-gold text-[10px] uppercase tracking-widest rounded-sm">Copy</button>
+          <button onclick="downloadHubFile()" class="px-3 py-2 bg-gold text-obsidian text-[10px] font-semibold uppercase tracking-widest rounded-sm">Download</button>
+          <button onclick="closeBackendHub()" class="text-muted hover:text-ivory p-2">✕</button>
+        </div>
+      </div>
+
+      <div class="flex overflow-x-auto gap-4 px-5 border-b border-line bg-elevated/60 text-[10.5px] uppercase tracking-widest">
+        <button data-htab="console" onclick="switchHubTab('console')" class="hub-tab shrink-0 py-3 border-b-2 border-gold text-gold">Live API Runner</button>
+        <button data-htab="integrations" onclick="switchHubTab('integrations')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">Integrations &amp; Keys</button>
+        <button data-htab="server.js" onclick="switchHubTab('server.js')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">server.js</button>
+        <button data-htab="schema.sql" onclick="switchHubTab('schema.sql')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">schema.sql</button>
+        <button data-htab="package.json" onclick="switchHubTab('package.json')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">package.json</button>
+        <button data-htab=".env.example" onclick="switchHubTab('.env.example')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">.env.example</button>
+        <button data-htab="docker-compose.yml" onclick="switchHubTab('docker-compose.yml')" class="hub-tab shrink-0 py-3 border-b-2 border-transparent text-muted">docker-compose.yml</button>
+      </div>
+
+      <div id="hub-body" class="flex-1 overflow-auto p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-elevated border border-gold/60 px-5 py-3 text-[10.5px] uppercase tracking-widest rounded-sm opacity-0 pointer-events-none transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // Production Backend Bundle Files (Bengaluru · Node.js + Express + SQLite)
+    // =========================================================================
+    const BUNDLE_FILES = {
+      'server.js': `import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import Database from 'better-sqlite3';
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+const JWT_SECRET = process.env.JWT_SECRET || 'feol_bengaluru_jwt_secret';
+const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || 'rzp_whsec_test';
+const db = new Database(process.env.SQLITE_PATH || 'feol_unified.db');
+
+app.use(helmet());
+app.use(cors());
+app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
+
+function authRequired(req, res, next) {
+  const tok = (req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  if (!tok) return res.status(401).json({ error: 'Bearer token required' });
+  try { req.user = jwt.verify(tok, JWT_SECRET); next(); } catch { res.status(401).json({ error: 'Invalid token' }); }
+}
+
+function appendAudit(actorRole, action, entity, details) {
+  db.prepare('INSERT INTO ops_audit_log (id, at_iso, actor_role, action, entity, details) VALUES (?, ?, ?, ?, ?, ?)')
+    .run('AUD-' + Date.now(), new Date().toISOString(), actorRole, action, entity, details);
+}
+
+app.get('/api/health', (_req, res) => res.json({ service: 'feol-unified-api', city: 'Bengaluru', status: 'ok' }));
+app.get('/api/products', (_req, res) => res.json(db.prepare('SELECT * FROM products').all()));
+
+app.post('/api/auth/login', (req, res) => {
+  const u = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(req.body.email || '');
+  if (!u || !bcrypt.compareSync(req.body.password || '', u.password_hash)) return res.status(401).json({ error: 'Invalid credentials' });
+  const token = jwt.sign({ sub: u.id, email: u.email, role: u.role, name: u.name }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: { email: u.email, name: u.name, role: u.role } });
+});
+
+// Atomic order creation + stock deduction
+app.post('/api/orders', (req, res) => {
+  const tx = db.transaction((payload) => {
+    for (const item of payload.items || []) {
+      const p = db.prepare('SELECT stock FROM products WHERE id = ?').get(item.id);
+      if (!p || p.stock < item.qty) throw new Error('INSUFFICIENT_STOCK');
+    }
+    for (const item of payload.items || []) {
+      db.prepare('UPDATE products SET stock = stock - ? WHERE id = ?').run(item.qty, item.id);
+    }
+    const id = 'FEOL-' + Date.now();
+    db.prepare('INSERT INTO orders (id, customer_name, email, total, status, payload_json) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(id, payload.customerName, payload.email, payload.total, 'Confirmed', JSON.stringify(payload));
+    appendAudit('Storefront', 'ORDER_CREATED', id, 'Total INR ' + payload.total);
+    return { id, status: 'Confirmed', ...payload };
+  });
+  try { res.status(201).json(tx(req.body)); } catch (e) { res.status(409).json({ error: e.message }); }
+});
+
+// Razorpay order creation + HMAC webhook signature verification
+app.post('/api/integrations/razorpay/create-order', (req, res) => {
+  const rzpOrderId = 'order_feol_' + crypto.randomBytes(6).toString('hex');
+  res.status(201).json({ id: rzpOrderId, currency: 'INR', amount: Math.round((req.body.amount || 0) * 100), status: 'created' });
+});
+
+app.post('/api/integrations/webhooks/razorpay', (req, res) => {
+  const sig = req.headers['x-razorpay-signature'] || '';
+  const expected = crypto.createHmac('sha256', RAZORPAY_WEBHOOK_SECRET).update(req.rawBody || '').digest('hex');
+  if (!sig || sig !== expected) return res.status(400).json({ verified: false, error: 'Signature mismatch' });
+  appendAudit('Webhook', 'RAZORPAY_PAID', req.body.orderId || 'rzp', 'Verified HMAC');
+  res.json({ verified: true });
+});
+
+// Shiprocket / Delhivery AWB creation & webhook
+app.post('/api/integrations/shiprocket/create-shipment', (req, res) => {
+  const awb = 'FEOLAWB' + Math.floor(100000 + Math.random() * 899999);
+  res.status(201).json({ awb, courier: req.body.courier || 'BlueDart Air', status: 'AWB_ASSIGNED' });
+});
+
+// Notifications (Resend/SMTP & WhatsApp Cloud API helpers)
+async function sendDispatchEmail(to, orderId, awb) {
+  if (!process.env.RESEND_API_KEY) return { skipped: true };
+  return fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: 'dispatch@feol.in', to, subject: 'FEOL Dispatch ' + orderId, html: '<p>AWB: ' + awb + '</p>' })
+  });
+}
+
+async function sendWhatsAppAlert(phone, orderId, awb) {
+  if (!process.env.WHATSAPP_TOKEN || !process.env.WHATSAPP_PHONE_ID) return { skipped: true };
+  return fetch('https://graph.facebook.com/v20.0/' + process.env.WHATSAPP_PHONE_ID + '/messages', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.WHATSAPP_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to: phone, type: 'text', text: { body: 'FEOL Order ' + orderId + ' dispatched. AWB: ' + awb } })
+  });
+}
+
+// Ops Batch & PO receiving
+app.get('/api/ops/batches', (_req, res) => res.json(db.prepare('SELECT * FROM maceration_batches').all()));
+app.post('/api/ops/purchase-orders/:id/receive', (req, res) => {
+  const tx = db.transaction((poId) => {
+    const po = db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(poId);
+    if (!po || po.status === 'Received') return null;
+    db.prepare("UPDATE purchase_orders SET status = 'Received' WHERE id = ?").run(poId);
+    db.prepare('UPDATE raw_materials SET stock_qty = stock_qty + ? WHERE id = ?').run(po.qty, po.material_id);
+    appendAudit('Warehouse Ops', 'PO_RECEIVED', poId, '+' + po.qty + ' -> ' + po.material_id);
+    return db.prepare('SELECT * FROM purchase_orders WHERE id = ?').get(poId);
+  });
+  const out = tx(req.params.id);
+  return out ? res.json(out) : res.status(409).json({ error: 'Already received' });
+});
+
+app.listen(PORT, () => console.log('FEOL Unified API listening on :' + PORT));`,
+
+      'schema.sql': `CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, name TEXT NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'customer');
+CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, family TEXT NOT NULL, prices_json TEXT NOT NULL, stock INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, customer_name TEXT NOT NULL, email TEXT NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL, payload_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS maceration_batches (id TEXT PRIMARY KEY, sku TEXT NOT NULL, target_days INTEGER NOT NULL, elapsed_days INTEGER NOT NULL, qc_status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS raw_materials (id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, unit TEXT NOT NULL, stock_qty REAL NOT NULL, reorder_level REAL NOT NULL, unit_cost INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS purchase_orders (id TEXT PRIMARY KEY, supplier TEXT NOT NULL, material_id TEXT NOT NULL, qty REAL NOT NULL, total_cost INTEGER NOT NULL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT NULL, actor_role TEXT NOT NULL, action TEXT NOT NULL, entity TEXT NOT NULL, details TEXT NOT NULL);`,
+
+      'package.json': `{"name":"feol-unified-backend","version":"1.0.0","type":"module","scripts":{"start":"node server.js"},"dependencies":{"bcryptjs":"^2.4.3","better-sqlite3":"^11.0.0","cors":"^2.8.5","express":"^4.21.0","helmet":"^8.0.0","jsonwebtoken":"^9.0.2"}}`,
+
+      '.env.example': `PORT=4000\nJWT_SECRET=change_me\nSQLITE_PATH=./feol_unified.db\nRAZORPAY_KEY_ID=rzp_live_xxx\nRAZORPAY_WEBHOOK_SECRET=whsec_xxx\nSHIPROCKET_TOKEN=sr_tok_xxx\nRESEND_API_KEY=re_xxx\nWHATSAPP_TOKEN=wa_xxx\nWHATSAPP_PHONE_ID=123456`,
+
+      'docker-compose.yml': `services:\n  feol-api:\n    build: .\n    ports:\n      - "4000:4000"\n    env_file:\n      - .env\n    volumes:\n      - feol_data:/app/data\nvolumes:\n  feol_data:`
+    };
+
+    // =========================================================================
+    // Unified IndexedDB + BroadcastChannel + Live Server Bridge
+    // =========================================================================
+    const DB_NAME = 'feol_unified_db_v1';
+    const CHANNEL_NAME = 'feol_live_sync_channel';
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    const SEED_PRODUCTS = [
+      { id: 'feol-oud-royale', name: 'FEOL Oud Royale', category: 'Extrait de Parfum', family: 'Woody & Oud', prices: { '30ml': 6800, '50ml': 9800, '100ml': 14800 }, stock: 14, image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80', notes: 'Aged Agarwood · Saffron · Leather', desc: 'Ten-year-aged Assam agarwood smoked with Kashmiri saffron.', top: 'Saffron, Cardamom', heart: 'Aged Oud, Incense', base: 'Leather, Sandalwood' },
+      { id: 'feol-saffron-santal', name: 'FEOL Saffron & Santal', category: 'Extrait de Parfum', family: 'Woody & Spice', prices: { '30ml': 6200, '50ml': 8900, '100ml': 13200 }, stock: 4, image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80', notes: 'Mysore Sandalwood · Saffron · Iris', desc: 'Creamy Mysore heartwood gilded with saffron threads.', top: 'Saffron, Pink Pepper', heart: 'Mysore Sandalwood, Iris', base: 'Cashmeran, Musk' },
+      { id: 'feol-rose-kannauj', name: 'FEOL Rose de Kannauj', category: 'Eau de Parfum', family: 'Floral & Amber', prices: { '30ml': 5400, '50ml': 7900, '100ml': 11900 }, stock: 9, image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=80', notes: 'Damask Rose · Lychee · Patchouli', desc: 'Dawn-harvested Kannauj rose grounded with dark patchouli.', top: 'Lychee, Bergamot', heart: 'Kannauj Rose, Clove', base: 'Patchouli, Labdanum' },
+      { id: 'feol-discovery-coffret', name: 'FEOL Discovery Coffret', category: 'Discovery Sets', family: 'Archive Set', prices: { '6x2ml': 3400 }, stock: 20, image: 'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?auto=format&fit=crop&w=900&q=80', notes: '6 × 2 ml Extraits · ₹1,500 Credit', desc: 'Six FEOL compositions curated for at-home evaluation.', top: 'Oud & Saffron', heart: 'Rose & Amber', base: 'Bergamote & Neroli' }
+    ];
+    const SEED_BATCHES = [
+      { id: 'BCH-2026-101', sku: 'FEOL Oud Royale', targetDays: 90, elapsedDays: 82, volumeLiters: 40, qcStatus: 'Passed' },
+      { id: 'BCH-2026-104', sku: 'FEOL Saffron & Santal', targetDays: 90, elapsedDays: 46, volumeLiters: 35, qcStatus: 'Pending' }
+    ];
+    const SEED_MATERIALS = [
+      { id: 'MAT-OUD', name: 'Assam Aged Oud Oil', category: 'Botanical', unit: 'kg', stockQty: 4.5, reorderLevel: 6, unitCost: 84000 },
+      { id: 'MAT-SANTAL', name: 'Mysore Sandalwood Oil', category: 'Botanical', unit: 'kg', stockQty: 5.8, reorderLevel: 5, unitCost: 78000 },
+      { id: 'PKG-FLACON', name: 'Obsidian 50ml Flacons', category: 'Packaging', unit: 'units', stockQty: 160, reorderLevel: 180, unitCost: 420 }
+    ];
+    const SEED_POS = [
+      { id: 'PO-2026-501', supplier: 'Kannauj Copper Atelier', materialId: 'MAT-OUD', materialName: 'Assam Aged Oud Oil', qty: 4, unitCost: 84000, status: 'Approved' },
+      { id: 'PO-2026-502', supplier: 'Bengaluru Glass Works', materialId: 'PKG-FLACON', materialName: 'Obsidian 50ml Flacons', qty: 250, unitCost: 420, status: 'Draft' }
+    ];
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          ['products', 'orders', 'batches', 'materials', 'purchaseOrders', 'auditLog', 'users', 'sessions'].forEach(s => {
+            if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: s === 'sessions' ? 'token' : s === 'users' ? 'email' : 'id' });
+          });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function pbkdf2Hash(pass, salt) {
+      const enc = new TextEncoder();
+      const km = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, km, 256);
+      return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function seedDB(force = false) {
+      const db = await openDB();
+      const cnt = await new Promise(r => { const q = db.transaction('products', 'readonly').objectStore('products').count(); q.onsuccess = () => r(q.result); });
+      if (cnt > 0 && !force) return;
+      const stores = ['products', 'orders', 'batches', 'materials', 'purchaseOrders', 'auditLog', 'users'];
+      const tx = db.transaction(stores, 'readwrite');
+      if (force) stores.forEach(s => tx.objectStore(s).clear());
+      SEED_PRODUCTS.forEach(p => tx.objectStore('products').put(p));
+      SEED_BATCHES.forEach(b => tx.objectStore('batches').put(b));
+      SEED_MATERIALS.forEach(m => tx.objectStore('materials').put(m));
+      SEED_POS.forEach(po => tx.objectStore('purchaseOrders').put(po));
+      tx.objectStore('users').put({ email: 'arya@example.com', name: 'Arya Nair', role: 'customer', salt: 'feol_s1', hash: await pbkdf2Hash('feol123', 'feol_s1') });
+      tx.objectStore('users').put({ email: 'admin@feol.com', name: 'FEOL Director', role: 'admin', salt: 'feol_s2', hash: await pbkdf2Hash('feoladmin', 'feol_s2') });
+      tx.objectStore('auditLog').put({ id: 'AUD-' + Date.now(), at: new Date().toISOString(), role: 'System', action: 'DB_READY', entity: DB_NAME, details: 'Bengaluru unified database initialised.' });
+      await new Promise(r => { tx.oncomplete = r; });
+    }
+
+    const UnifiedAPI = {
+      mode: localStorage.getItem('FEOL_API_MODE') || 'bridge', // 'bridge' | 'live'
+      baseUrl: localStorage.getItem('FEOL_API_URL') || 'http://localhost:4000',
+      async _all(store) { const db = await openDB(); return new Promise(r => { const q = db.transaction(store, 'readonly').objectStore(store).getAll(); q.onsuccess = () => r(q.result || []); }); },
+      async _put(store, val) { const db = await openDB(); return new Promise(r => { const tx = db.transaction(store, 'readwrite'); tx.objectStore(store).put(val); tx.oncomplete = () => r(val); }); },
+      async _get(store, key) { const db = await openDB(); return new Promise(r => { const q = db.transaction(store, 'readonly').objectStore(store).get(key); q.onsuccess = () => r(q.result || null); }); },
+      async audit(role, action, entity, details) { return this._put('auditLog', { id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random() * 999), at: new Date().toISOString(), role, action, entity, details }); },
+      broadcast(type, payload) { if (bc) bc.postMessage({ type, payload, at: Date.now() }); },
+
+      async request(path, { method = 'GET', body = null } = {}) {
+        if (this.mode === 'live') {
+          try {
+            const resp = await fetch(this.baseUrl + path, {
+              method,
+              headers: { 'Content-Type': 'application/json', ...(localStorage.getItem('FEOL_TOKEN') ? { Authorization: 'Bearer ' + localStorage.getItem('FEOL_TOKEN') } : {}) },
+              body: body ? JSON.stringify(body) : undefined,
+              signal: AbortSignal.timeout(1600)
+            });
+            const data = await resp.json();
+            return { status: resp.status, source: 'live', data };
+          } catch {
+            // Automatic fallback to IndexedDB bridge if offline
+          }
+        }
+        return this._bridge(path, method, body);
+      },
+
+      async _bridge(path, method, body) {
+        if (path === '/api/health') return { status: 200, source: 'bridge', data: { ok: true, city: 'Bengaluru', bridge: 'IndexedDB' } };
+        if (path === '/api/products') return { status: 200, source: 'bridge', data: await this._all('products') };
+        if (path === '/api/orders' && method === 'GET') { const list = await this._all('orders'); list.sort((a, b) => b.id.localeCompare(a.id)); return { status: 200, source: 'bridge', data: list }; }
+        if (path === '/api/orders' && method === 'POST') {
+          const db = await openDB();
+          const tx = db.transaction(['products', 'orders'], 'readwrite');
+          const pStore = tx.objectStore('products');
+          for (const it of body.items || []) {
+            const p = await new Promise(r => { const q = pStore.get(it.id); q.onsuccess = () => r(q.result); });
+            if (!p || p.stock < it.qty) { tx.abort(); return { status: 409, source: 'bridge', data: { error: 'Insufficient stock for ' + it.name } }; }
+            p.stock -= it.qty;
+            pStore.put(p);
+          }
+          const order = { id: 'FEOL-2026-' + Math.floor(1000 + Math.random() * 8999), date: new Date().toISOString().slice(0, 10), status: 'Confirmed', awb: '', ...body };
+          tx.objectStore('orders').put(order);
+          await new Promise(r => { tx.oncomplete = r; });
+          await this.audit('Storefront', 'ORDER_CREATED', order.id, `${order.customerName} · ₹${order.total}`);
+          this.broadcast('ORDER_CREATED', order);
+          return { status: 201, source: 'bridge', data: order };
+        }
+        if (path.match(/^\/api\/orders\/.+\/status$/) && method === 'PATCH') {
+          const id = path.split('/')[3];
+          const ord = await this._get('orders', id);
+          if (!ord) return { status: 404, source: 'bridge', data: { error: 'Not found' } };
+          const next = { ...ord, ...body };
+          await this._put('orders', next);
+          await this.audit('Operations', 'ORDER_STATUS_SYNC', id, `${next.status} ${next.awb ? '· AWB ' + next.awb : ''}`);
+          this.broadcast('ORDER_UPDATED', next);
+          return { status: 200, source: 'bridge', data: next };
+        }
+        if (path === '/api/integrations/razorpay/create-order') {
+          const rzp = { id: 'order_feol_' + Math.random().toString(36).slice(2, 10), currency: 'INR', amountPaise: Math.round((body?.amount || 0) * 100), status: 'created' };
+          await this.audit('Integration', 'RAZORPAY_ORDER', rzp.id, `₹${body?.amount || 0}`);
+          return { status: 201, source: 'bridge', data: rzp };
+        }
+        if (path === '/api/integrations/shiprocket/create-shipment') {
+          const ship = { awb: 'FEOLAWB' + Math.floor(100000 + Math.random() * 899999), courier: body?.courier || 'BlueDart Air', status: 'AWB_ASSIGNED' };
+          await this.audit('Integration', 'SHIPROCKET_AWB', ship.awb, ship.courier);
+          return { status: 201, source: 'bridge', data: ship };
+        }
+        if (path === '/api/integrations/webhooks/simulate') {
+          await this.audit('Webhook', 'HMAC_VERIFIED', body?.orderId || 'FEOL-TEST', body?.event || 'payment.captured');
+          return { status: 200, source: 'bridge', data: { verified: true, event: body?.event || 'payment.captured' } };
+        }
+        if (path === '/api/ops/batches') return { status: 200, source: 'bridge', data: await this._all('batches') };
+        if (path === '/api/ops/materials') return { status: 200, source: 'bridge', data: await this._all('materials') };
+        if (path === '/api/ops/purchase-orders') return { status: 200, source: 'bridge', data: await this._all('purchaseOrders') };
+        if (path.match(/^\/api\/ops\/purchase-orders\/.+\/receive$/)) {
+          const poId = path.split('/')[4];
+          const db = await openDB();
+          const tx = db.transaction(['purchaseOrders', 'materials'], 'readwrite');
+          const poStore = tx.objectStore('purchaseOrders');
+          const matStore = tx.objectStore('materials');
+          const po = await new Promise(r => { const q = poStore.get(poId); q.onsuccess = () => r(q.result); });
+          if (!po || po.status === 'Received') return { status: 409, source: 'bridge', data: { error: 'Already received' } };
+          const mat = await new Promise(r => { const q = matStore.get(po.materialId); q.onsuccess = () => r(q.result); });
+          if (mat) { mat.stockQty = Number((mat.stockQty + Number(po.qty)).toFixed(2)); matStore.put(mat); }
+          po.status = 'Received'; poStore.put(po);
+          await new Promise(r => { tx.oncomplete = r; });
+          await this.audit('Warehouse Ops', 'PO_RECEIVED', poId, `+${po.qty} -> ${po.materialName}`);
+          this.broadcast('STOCK_UPDATED', po);
+          return { status: 200, source: 'bridge', data: po };
+        }
+        if (path === '/api/audit') { const list = await this._all('auditLog'); list.sort((a, b) => b.at.localeCompare(a.at)); return { status: 200, source: 'bridge', data: list }; }
+        return { status: 404, source: 'bridge', data: { error: 'Route not found' } };
+      }
+    };
+
+    // =========================================================================
+    // UI State & Rendering
+    // =========================================================================
+    const state = {
+      viewMode: 'storefront',
+      opsTab: 'queue',
+      opsRole: 'Admin',
+      hubTab: 'console',
+      products: [],
+      orders: [],
+      batches: [],
+      materials: [],
+      pos: [],
+      audit: [],
+      cart: JSON.parse(localStorage.getItem('FEOL_CART') || '[]'),
+      vials: [],
+      coupon: null,
+      user: null,
+      qvProduct: null,
+      qvSize: '50ml',
+      integrations: JSON.parse(localStorage.getItem('FEOL_INTEGRATIONS') || '{"rzpKey":"rzp_live_bengaluru_demo","rzpSecret":"whsec_feol_demo","shipToken":"sr_live_demo","waPhoneId":"9180000000","resendKey":"re_feol_demo"}')
+    };
+
+    const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+    const VIALS = ['FEOL Oud Royale', 'FEOL Saffron & Santal', 'FEOL Rose de Kannauj', 'FEOL Discovery'];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.add('opacity-0', 'pointer-events-none'), 2600);
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const root = document.getElementById('workspace-root');
+      const sf = document.getElementById('pane-storefront');
+      const ops = document.getElementById('pane-operations');
+      ['storefront', 'operations', 'split'].forEach(m => {
+        const b = document.getElementById('btn-mode-' + m);
+        if (!b) return;
+        b.className = b.className.replace('bg-gold text-obsidian font-semibold', 'text-muted hover:text-ivory');
+        if (m === mode) b.className = `${m === 'split' ? 'hidden md:inline-flex ' : ''}px-3 py-1.5 rounded-sm bg-gold text-obsidian font-semibold`;
+        else b.className = `${m === 'split' ? 'hidden md:inline-flex ' : ''}px-3 py-1.5 rounded-sm text-muted hover:text-ivory`;
+      });
+      if (mode === 'split') {
+        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 xl:grid-cols-2 gap-5 p-3 sm:p-5';
+        sf.classList.remove('hidden'); ops.classList.remove('hidden');
+      } else if (mode === 'operations') {
+        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-5 p-3 sm:p-5';
+        sf.classList.add('hidden'); ops.classList.remove('hidden');
+      } else {
+        root.className = 'flex-1 max-w-[1600px] w-full mx-auto grid grid-cols-1 gap-5 p-3 sm:p-5';
+        sf.classList.remove('hidden'); ops.classList.add('hidden');
+      }
+    }
+
+    async function syncAllData() {
+      const [p, o, b, m, po, a] = await Promise.all([
+        UnifiedAPI.request('/api/products'),
+        UnifiedAPI.request('/api/orders'),
+        UnifiedAPI.request('/api/ops/batches'),
+        UnifiedAPI.request('/api/ops/materials'),
+        UnifiedAPI.request('/api/ops/purchase-orders'),
+        UnifiedAPI.request('/api/audit')
+      ]);
+      state.products = p.data || [];
+      state.orders = o.data || [];
+      state.batches = b.data || [];
+      state.materials = m.data || [];
+      state.pos = po.data || [];
+      state.audit = a.data || [];
+      document.getElementById('sf-order-badge').textContent = `${state.orders.length} Active Orders`;
+      document.getElementById('bridge-status-text').textContent = `Bridge: ${UnifiedAPI.mode === 'live' ? 'Live Server (' + UnifiedAPI.baseUrl + ')' : 'Browser IndexedDB API'} · Live Sync Active`;
+      renderStorefrontProducts();
+      renderCart();
+      renderOperations();
+    }
+
+    function renderStorefrontProducts() {
+      const q = (document.getElementById('sf-search').value || '').toLowerCase();
+      const cat = document.getElementById('sf-category').value;
+      const list = state.products.filter(p => (cat === 'all' || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || p.notes.toLowerCase().includes(q)));
+      document.getElementById('sf-product-grid').innerHTML = list.map(p => {
+        const sz = Object.keys(p.prices).includes('50ml') ? '50ml' : Object.keys(p.prices)[0];
+        return `<article class="bg-surface border border-line rounded-sm overflow-hidden flex flex-col">
+          <div onclick="openQuickView('${p.id}')" class="relative aspect-[4/5] overflow-hidden cursor-pointer group">
+            <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x750/141311/C9A96E?text=FEOL'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <span class="absolute top-2.5 left-2.5 bg-obsidian/85 border border-line px-2 py-0.5 text-[9px] uppercase tracking-wider text-gold rounded-sm">${p.family}</span>
+            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[9px] uppercase rounded-sm ${p.stock > 0 ? 'bg-emerald-950/80 text-emerald-300' : 'bg-red-950/80 text-red-300'}">${p.stock > 0 ? p.stock + ' in stock' : 'Sold Out'}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex justify-between items-baseline gap-2"><h3 class="font-serif text-xl text-ivory">${p.name}</h3><span class="font-serif text-lg text-gold">${inr(p.prices[sz])}</span></div>
+              <p class="text-[11px] text-muted mt-0.5">${p.notes}</p>
+            </div>
+            <button ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart('${p.id}','${sz}')" class="w-full py-2.5 border border-gold/45 text-[10px] uppercase tracking-widest hover:bg-gold hover:text-obsidian rounded-sm disabled:opacity-35">Add to Bag (${sz})</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    // Quick-View & Quiz
+    function openQuickView(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      state.qvProduct = p; state.qvSize = Object.keys(p.prices).includes('50ml') ? '50ml' : Object.keys(p.prices)[0];
+      document.getElementById('qv-img').src = p.image; document.getElementById('qv-family').textContent = p.family;
+      document.getElementById('qv-title').textContent = p.name; document.getElementById('qv-desc').textContent = p.desc;
+      document.getElementById('qv-top').textContent = p.top; document.getElementById('qv-heart').textContent = p.heart; document.getElementById('qv-base').textContent = p.base;
+      document.getElementById('qv-sizes').innerHTML = Object.keys(p.prices).map(s => `<button onclick="state.qvSize='${s}'; openQuickView('${p.id}')" class="px-3 py-1.5 border text-xs rounded-sm ${state.qvSize === s ? 'border-gold text-gold' : 'border-line text-muted'}">${s} · ${inr(p.prices[s])}</button>`).join('');
+      document.getElementById('qv-add').onclick = () => { addToCart(p.id, state.qvSize); closeQuickView(); };
+      const m = document.getElementById('qv-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeQuickView() { const m = document.getElementById('qv-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openQuizModal() {
+      const m = document.getElementById('quiz-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('quiz-box').innerHTML = `<h3 class="font-serif text-3xl">FEOL Scent Finder</h3><p class="text-xs text-muted">Select your preferred olfactory profile for Bengaluru evenings.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${state.products.map(p => `<button onclick="addToCart('${p.id}','${Object.keys(p.prices)[0]}'); closeQuizModal();" class="p-4 bg-obsidian border border-line hover:border-gold text-left rounded-sm"><p class="font-serif text-xl text-gold">${p.name}</p><p class="text-[11px] text-muted">${p.notes}</p></button>`).join('')}</div>`;
+    }
+    function closeQuizModal() { const m = document.getElementById('quiz-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // Bag & Checkout
+    function addToCart(id, size) {
+      const p = state.products.find(x => x.id === id); if (!p || p.stock <= 0) return showToast('Out of stock.');
+      const ex = state.cart.find(i => i.id === id && i.size === size);
+      if (ex) ex.qty++; else state.cart.push({ id: p.id, name: p.name, size, price: p.prices[size], qty: 1 });
+      localStorage.setItem('FEOL_CART', JSON.stringify(state.cart)); renderCart(); showToast(`${p.name} added.`); openCart();
+    }
+    function toggleVial(v) { const i = state.vials.indexOf(v); if (i > -1) state.vials.splice(i, 1); else if (state.vials.length < 2) state.vials.push(v); renderCart(); }
+    function applyPromo() {
+      const c = (document.getElementById('promo-code-input').value || '').trim().toUpperCase();
+      if (c === 'FEOL10' || c === 'ATELIER500') { state.coupon = c; document.getElementById('promo-msg').textContent = `${c} active.`; document.getElementById('promo-msg').classList.remove('hidden'); }
+      else { state.coupon = null; showToast('Invalid privilege code.'); }
+      renderCart();
+    }
+    function calcCart() {
+      const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = state.coupon === 'FEOL10' ? Math.round(sub * 0.1) : state.coupon === 'ATELIER500' && sub >= 5000 ? 500 : 0;
+      const tax = Math.round(Math.max(0, sub - disc) * 0.18);
+      const ship = sub === 0 || sub >= 4999 ? 0 : 250;
+      return { sub, disc, tax, ship, total: Math.max(0, sub - disc) + tax + ship };
+    }
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('bag-count').textContent = count;
+      document.getElementById('open-checkout-btn').disabled = state.cart.length === 0;
+      document.getElementById('cart-items').innerHTML = state.cart.length ? state.cart.map((it, i) => `<div class="flex justify-between items-center border-b border-line pb-2 text-xs"><div><p class="font-serif text-lg">${it.name}</p><p class="text-muted">${it.size} × ${it.qty}</p></div><div class="flex items-center gap-2"><span class="text-gold">${inr(it.price * it.qty)}</span><button onclick="state.cart.splice(${i},1); localStorage.setItem('FEOL_CART',JSON.stringify(state.cart)); renderCart();" class="text-red-400">✕</button></div></div>`).join('') : '<p class="text-muted text-xs italic">Your bag is empty.</p>';
+      document.getElementById('vial-count').textContent = state.vials.length;
+      document.getElementById('vial-options').innerHTML = VIALS.map(v => `<button onclick="toggleVial('${v}')" class="px-2.5 py-2 text-[10px] border rounded-sm text-left ${state.vials.includes(v) ? 'border-gold text-gold bg-gold/10' : 'border-line text-muted'}">${v}</button>`).join('');
+      const { sub, disc, total } = calcCart();
+      document.getElementById('cart-subtotal').textContent = inr(sub); document.getElementById('cart-discount').textContent = '-' + inr(disc); document.getElementById('cart-total').textContent = inr(total);
+    }
+    function openCart() { document.getElementById('cart-drawer').classList.remove('hidden'); }
+    function closeCart() { document.getElementById('cart-drawer').classList.add('hidden'); }
+
+    function checkPincodeServiceability() {
+      const pin = (document.getElementById('co-pincode').value || '').trim();
+      const el = document.getElementById('pincode-result');
+      el.classList.remove('hidden');
+      if (/^[1-9][0-9]{5}$/.test(pin)) {
+        const sameDay = pin.startsWith('560');
+        el.className = 'text-[11px] text-emerald-400';
+        el.textContent = sameDay ? `Pincode ${pin}: Same-day Bengaluru courier serviceable.` : `Pincode ${pin}: Air dispatch serviceable (2–4 working days).`;
+      } else {
+        el.className = 'text-[11px] text-amber-400';
+        el.textContent = 'Enter a valid 6-digit Indian Pincode.';
+      }
+    }
+    function openCheckoutModal() {
+      closeCart();
+      const { sub, disc, tax, ship, total } = calcCart();
+      document.getElementById('co-summary-items').innerHTML = state.cart.map(i => `<div class="flex justify-between"><span>${i.name} (${i.size}) × ${i.qty}</span><span>${inr(i.price * i.qty)}</span></div>`).join('');
+      document.getElementById('co-sub').textContent = inr(sub); document.getElementById('co-disc').textContent = '-' + inr(disc);
+      document.getElementById('co-tax').textContent = inr(tax); document.getElementById('co-ship').textContent = ship === 0 ? 'Complimentary' : inr(ship); document.getElementById('co-total').textContent = inr(total);
+      const m = document.getElementById('checkout-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeCheckoutModal() { const m = document.getElementById('checkout-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    async function submitStorefrontOrder(e) {
+      e.preventDefault();
+      const { sub, disc, tax, ship, total } = calcCart();
+      const payMethod = document.querySelector('input[name="co-pay"]:checked').value;
+      if (payMethod !== 'Cash on Delivery') {
+        await UnifiedAPI.request('/api/integrations/razorpay/create-order', { method: 'POST', body: { amount: total } });
+      }
+      const res = await UnifiedAPI.request('/api/orders', {
+        method: 'POST',
+        body: {
+          customerName: document.getElementById('co-name').value,
+          email: document.getElementById('co-email').value,
+          phone: document.getElementById('co-phone').value,
+          pincode: document.getElementById('co-pincode').value,
+          address: `${document.getElementById('co-address').value}, ${document.getElementById('co-city').value}, ${document.getElementById('co-state').value} - ${document.getElementById('co-pincode').value}`,
+          payMethod, vials: [...state.vials], items: [...state.cart], subtotal: sub, discount: disc, tax, shipping: ship, total
+        }
+      });
+      if (res.status !== 201) return showToast(res.data?.error || 'Order failed.');
+      state.cart = []; state.vials = []; state.coupon = null; localStorage.setItem('FEOL_CART', '[]');
+      closeCheckoutModal();
+      await syncAllData();
+      openInvoice(res.data);
+      showToast(`Order ${res.data.id} synced to Operations.`);
+    }
+
+    function openInvoice(o) {
+      document.getElementById('inv-id').textContent = o.id; document.getElementById('inv-date').textContent = 'Date: ' + o.date;
+      document.getElementById('inv-customer').textContent = o.customerName; document.getElementById('inv-address').textContent = o.address;
+      document.getElementById('inv-pay').textContent = o.payMethod; document.getElementById('inv-awb').textContent = o.awb ? `AWB: ${o.awb} (${o.status})` : `Status: ${o.status}`;
+      document.getElementById('inv-rows').innerHTML = (o.items || []).map(i => `<tr><td class="py-2">${i.name}</td><td class="py-2">${i.size}</td><td class="py-2 text-center">${i.qty}</td><td class="py-2 text-right">${inr(i.price * i.qty)}</td></tr>`).join('');
+      document.getElementById('inv-sub').textContent = inr(o.subtotal); document.getElementById('inv-tax').textContent = inr(o.tax); document.getElementById('inv-ship').textContent = o.shipping === 0 ? 'Complimentary' : inr(o.shipping); document.getElementById('inv-total').textContent = inr(o.total);
+      const m = document.getElementById('invoice-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeInvoice() { const m = document.getElementById('invoice-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // Auth
+    function openAuthModal() { const m = document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeAuthModal() { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function fillAuth(e, p) { document.getElementById('auth-email').value = e; document.getElementById('auth-pass').value = p; }
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const pass = document.getElementById('auth-pass').value;
+      const u = await UnifiedAPI._get('users', email);
+      if (!u || (await pbkdf2Hash(pass, u.salt)) !== u.hash) return showToast('Invalid credentials.');
+      const tok = 'feol_bearer_' + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem('FEOL_TOKEN', tok);
+      state.user = { email: u.email, name: u.name, role: u.role };
+      document.getElementById('account-label').textContent = u.name.split(' ')[0];
+      closeAuthModal();
+      showToast(`Signed in as ${u.name}.`);
+      if (u.role === 'admin') setViewMode('split');
+    }
+
+    // Operations OS
+    function switchOpsRole(r) { state.opsRole = r; renderOperations(); showToast(`Ops role: ${r}`); }
+    function switchOpsTab(t) {
+      state.opsTab = t;
+      document.querySelectorAll('.ops-tab').forEach(b => b.className = `ops-tab shrink-0 py-3 border-b-2 ${b.dataset.otab === t ? 'border-gold text-gold' : 'border-transparent text-muted hover:text-ivory'}`);
+      renderOperations();
+    }
+    function renderOperations() {
+      const rev = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const low = state.materials.filter(m => m.stockQty <= m.reorderLevel).length;
+      document.getElementById('ops-kpis').innerHTML = `
+        <div class="bg-obsidian border border-line p-3 rounded-sm"><p class="text-[9px] uppercase text-muted">Orders</p><p class="font-serif text-2xl text-gold">${state.orders.length}</p></div>
+        <div class="bg-obsidian border border-line p-3 rounded-sm"><p class="text-[9px] uppercase text-muted">Revenue</p><p class="font-serif text-2xl text-ivory">${inr(rev)}</p></div>
+        <div class="bg-obsidian border border-line p-3 rounded-sm"><p class="text-[9px] uppercase text-muted">Low Materials</p><p class="font-serif text-2xl text-amber-400">${low}</p></div>
+        <div class="bg-obsidian border border-line p-3 rounded-sm"><p class="text-[9px] uppercase text-muted">Batches</p><p class="font-serif text-2xl text-emerald-300">${state.batches.length}</p></div>
+      `;
+      const body = document.getElementById('ops-body');
+      if (state.opsTab === 'queue') {
+        body.innerHTML = state.orders.length ? state.orders.map(o => `<div class="bg-obsidian border border-line p-4 rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs"><p class="font-serif text-xl text-gold">${o.id} · <span class="text-ivory">${o.customerName}</span></p><p class="text-muted">${o.address || ''} · ${o.payMethod} · ${inr(o.total)}</p><p class="text-[10px] text-emerald-300 mt-1">Status: ${o.status} ${o.awb ? '· AWB ' + o.awb : ''}</p></div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="opsOrderAction('${o.id}','Confirmed')" class="px-3 py-1.5 border border-line text-[10px] uppercase rounded-sm hover:border-gold">Confirm &amp; Allocate</button>
+            <button onclick="opsGenerateAWB('${o.id}')" class="px-3 py-1.5 border border-gold/50 text-gold text-[10px] uppercase rounded-sm hover:bg-gold hover:text-obsidian">Pack &amp; AWB</button>
+            <button onclick="opsOrderAction('${o.id}','Dispatched')" class="px-3 py-1.5 bg-gold text-obsidian text-[10px] font-semibold uppercase rounded-sm">Dispatch</button>
+          </div>
+        </div>`).join('') : '<p class="text-muted text-xs italic">No orders yet. Place one on the Storefront.</p>';
+      } else if (state.opsTab === 'batches') {
+        body.innerHTML = state.batches.map(b => `<div class="bg-obsidian border border-line p-4 rounded-sm flex items-center justify-between text-xs"><div><p class="font-serif text-xl text-gold">${b.id} · ${b.sku}</p><p class="text-muted">Day ${b.elapsedDays}/${b.targetDays} · ${b.volumeLiters}L · QC: ${b.qcStatus}</p></div><button onclick="advanceBatch('${b.id}')" class="px-3 py-1.5 border border-gold/50 text-gold text-[10px] uppercase rounded-sm">+7 Days</button></div>`).join('');
+      } else if (state.opsTab === 'materials') {
+        body.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-line text-gold uppercase text-[10px]"><th class="py-2">Material</th><th class="py-2">Stock</th><th class="py-2">Alert</th><th class="py-2 text-right">Cost</th></tr></thead><tbody class="divide-y divide-line">${state.materials.map(m => `<tr><td class="py-2.5">${m.name}</td><td class="py-2.5 font-semibold">${m.stockQty} ${m.unit}</td><td class="py-2.5">${m.stockQty <= m.reorderLevel ? '<span class="text-amber-400">Reorder</span>' : '<span class="text-emerald-300">OK</span>'}</td><td class="py-2.5 text-right text-gold">${inr(m.unitCost)}</td></tr>`).join('')}</tbody></table></div>`;
+      } else if (state.opsTab === 'pos') {
+        body.innerHTML = state.pos.map(po => `<div class="bg-obsidian border border-line p-4 rounded-sm flex items-center justify-between text-xs"><div><p class="font-serif text-xl text-gold">${po.id} · ${po.supplier}</p><p class="text-muted">${po.qty} × ${po.materialName} · ${inr(po.totalCost)} · ${po.status}</p></div>${po.status !== 'Received' ? `<button onclick="receivePO('${po.id}')" class="px-3 py-1.5 bg-emerald-900/70 border border-emerald-500/40 text-emerald-200 text-[10px] uppercase rounded-sm">Receive &amp; Credit Stock</button>` : '<span class="text-emerald-400 text-[10px] uppercase">Received</span>'}</div>`).join('');
+      } else if (state.opsTab === 'ledger') {
+        const totalTax = state.orders.reduce((s, o) => s + Number(o.tax || 0), 0);
+        body.innerHTML = `<div class="bg-obsidian border border-line p-5 rounded-sm space-y-2 text-xs"><p class="text-[10px] uppercase tracking-widest text-gold">Commercial Tax &amp; Duty Summary</p><p>Gross Merchandise Value: <strong class="text-ivory">${inr(rev)}</strong></p><p>Accumulated Taxes &amp; Duties: <strong class="text-gold">${inr(totalTax)}</strong></p><p class="text-muted">Authorised Signatory · FEOL Bengaluru</p></div>`;
+      } else {
+        body.innerHTML = state.audit.map(a => `<div class="py-2.5 border-b border-line text-xs flex justify-between gap-3"><div><span class="text-gold font-medium">${a.action}</span> · ${a.entity} <span class="text-muted">— ${a.details}</span></div><span class="text-[10px] text-muted whitespace-nowrap">${a.role}</span></div>`).join('');
+      }
+    }
+
+    async function opsOrderAction(id, status) { await UnifiedAPI.request(`/api/orders/${id}/status`, { method: 'PATCH', body: { status } }); await syncAllData(); showToast(`${id} -> ${status}`); }
+    async function opsGenerateAWB(id) {
+      const ship = await UnifiedAPI.request('/api/integrations/shiprocket/create-shipment', { method: 'POST', body: { orderId: id, courier: 'BlueDart Air' } });
+      await UnifiedAPI.request(`/api/orders/${id}/status`, { method: 'PATCH', body: { status: 'Packing', awb: ship.data.awb } });
+      await syncAllData(); showToast(`AWB ${ship.data.awb} assigned.`);
+    }
+    async function advanceBatch(id) {
+      const b = state.batches.find(x => x.id === id); if (!b) return;
+      await UnifiedAPI._put('batches', { ...b, elapsedDays: Math.min(b.targetDays, b.elapsedDays + 7), qcStatus: b.elapsedDays + 7 >= b.targetDays ? 'Passed' : b.qcStatus });
+      await UnifiedAPI.audit('Master Perfumer', 'BATCH_ADVANCED', id, '+7 days');
+      await syncAllData(); showToast('Batch updated.');
+    }
+    async function receivePO(id) { await UnifiedAPI.request(`/api/ops/purchase-orders/${id}/receive`, { method: 'POST' }); await syncAllData(); showToast('PO received; stock credited.'); }
+
+    async function exportOpsJSON() {
+      const snap = { exportedAt: new Date().toISOString(), products: state.products, orders: state.orders, batches: state.batches, materials: state.materials, purchaseOrders: state.pos, audit: state.audit };
+      const a = document.createElement('a'); a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(snap, null, 2)); a.download = 'feol_unified_export.json'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function exportOpsCSV() {
+      const rows = [['id', 'customer', 'total', 'status', 'awb']].concat(state.orders.map(o => [o.id, o.customerName, o.total, o.status, o.awb || '']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'feol_orders.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    async function resetDemoDB() { await seedDB(true); await syncAllData(); showToast('Demo DB reset.'); }
+
+    // Backend Hub Modal
+    function openBackendHub(tab) { switchHubTab(tab || state.hubTab); const m = document.getElementById('backend-hub-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeBackendHub() { const m = document.getElementById('backend-hub-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function switchHubTab(tab) {
+      state.hubTab = tab;
+      document.querySelectorAll('.hub-tab').forEach(b => b.className = `hub-tab shrink-0 py-3 border-b-2 ${b.dataset.htab === tab ? 'border-gold text-gold' : 'border-transparent text-muted'}`);
+      const body = document.getElementById('hub-body');
+      if (tab === 'console') {
+        body.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div><label class="text-[10px] uppercase text-muted block mb-1">Bridge Mode</label><select id="cfg-mode" class="w-full bg-obsidian border border-line px-3 py-2 text-xs rounded-sm"><option value="bridge" ${UnifiedAPI.mode === 'bridge' ? 'selected' : ''}>Browser IndexedDB Bridge</option><option value="live" ${UnifiedAPI.mode === 'live' ? 'selected' : ''}>Live Backend (localhost:4000)</option></select></div>
+          <div><label class="text-[10px] uppercase text-muted block mb-1">Server Base URL</label><input id="cfg-url" value="${UnifiedAPI.baseUrl}" class="w-full bg-obsidian border border-line px-3 py-2 text-xs rounded-sm" /></div>
+          <button onclick="saveBridgeConfig()" class="py-2 bg-gold text-obsidian text-xs font-semibold uppercase rounded-sm">Save &amp; Sync</button>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button onclick="runApiTest('/api/health')" class="px-3 py-1.5 bg-obsidian border border-line text-xs rounded-sm">GET /api/health</button>
+          <button onclick="runApiTest('/api/products')" class="px-3 py-1.5 bg-obsidian border border-line text-xs rounded-sm">GET /api/products</button>
+          <button onclick="runApiTest('/api/orders')" class="px-3 py-1.5 bg-obsidian border border-line text-xs rounded-sm">GET /api/orders</button>
+          <button onclick="runApiTest('/api/integrations/razorpay/create-order','POST',{amount:9800})" class="px-3 py-1.5 bg-obsidian border border-line text-xs rounded-sm">POST Razorpay Order</button>
+          <button onclick="runApiTest('/api/integrations/webhooks/simulate','POST',{orderId:'FEOL-2026-1042',event:'payment.captured'})" class="px-3 py-1.5 bg-obsidian border border-line text-xs rounded-sm">Simulate Webhook</button>
+        </div>
+        <pre id="api-test-output" class="bg-obsidian border border-line p-4 rounded-sm text-xs font-mono text-emerald-300 min-h-[180px] overflow-auto">Ready to dispatch API request.</pre>`;
+      } else if (tab === 'integrations') {
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div><label class="text-[10px] uppercase text-muted block mb-1">Razorpay Key ID</label><input id="int-rzp-key" value="${state.integrations.rzpKey}" class="w-full bg-obsidian border border-line px-3 py-2 rounded-sm" /></div>
+          <div><label class="text-[10px] uppercase text-muted block mb-1">Razorpay Webhook Secret</label><input id="int-rzp-sec" value="${state.integrations.rzpSecret}" class="w-full bg-obsidian border border-line px-3 py-2 rounded-sm" /></div>
+          <div><label class="text-[10px] uppercase text-muted block mb-1">Shiprocket / Delhivery Token</label><input id="int-ship" value="${state.integrations.shipToken}" class="w-full bg-obsidian border border-line px-3 py-2 rounded-sm" /></div>
+          <div><label class="text-[10px] uppercase text-muted block mb-1">WhatsApp Cloud Phone ID</label><input id="int-wa" value="${state.integrations.waPhoneId}" class="w-full bg-obsidian border border-line px-3 py-2 rounded-sm" /></div>
+        </div>
+        <button onclick="saveIntegrations()" class="px-5 py-2.5 bg-gold text-obsidian text-xs font-semibold uppercase rounded-sm">Save Integration Keys</button>`;
+      } else {
+        body.innerHTML = `<pre class="bg-obsidian border border-line p-4 rounded-sm text-xs font-mono text-ivory/90 overflow-auto">${BUNDLE_FILES[tab] || ''}</pre>`;
+      }
+    }
+    async function saveBridgeConfig() {
+      UnifiedAPI.mode = document.getElementById('cfg-mode').value;
+      UnifiedAPI.baseUrl = document.getElementById('cfg-url').value.trim() || 'http://localhost:4000';
+      localStorage.setItem('FEOL_API_MODE', UnifiedAPI.mode);
+      localStorage.setItem('FEOL_API_URL', UnifiedAPI.baseUrl);
+      await syncAllData(); showToast('Bridge configuration saved.');
+    }
+    function saveIntegrations() {
+      state.integrations = {
+        rzpKey: document.getElementById('int-rzp-key').value,
+        rzpSecret: document.getElementById('int-rzp-sec').value,
+        shipToken: document.getElementById('int-ship').value,
+        waPhoneId: document.getElementById('int-wa').value,
+        resendKey: state.integrations.resendKey
+      };
+      localStorage.setItem('FEOL_INTEGRATIONS', JSON.stringify(state.integrations));
+      showToast('Integration settings saved locally.');
+    }
+    async function runApiTest(path, method = 'GET', body = null) {
+      const res = await UnifiedAPI.request(path, { method, body });
+      document.getElementById('api-test-output').textContent = JSON.stringify(res, null, 2);
+    }
+    function copyHubFile() {
+      const txt = BUNDLE_FILES[state.hubTab] || document.getElementById('api-test-output')?.textContent || '';
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      showToast('Copied to clipboard.');
+    }
+    function downloadHubFile() {
+      const file = BUNDLE_FILES[state.hubTab] ? state.hubTab : 'feol_api_response.json';
+      const txt = BUNDLE_FILES[state.hubTab] || document.getElementById('api-test-output')?.textContent || '{}';
+      const a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt); a.download = file; document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    if (bc) bc.onmessage = () => { syncAllData(); showToast('Live sync update received.'); };
+
+    (async function boot() {
+      await seedDB(false);
+      await syncAllData();
+    })();
+  </script>
+</body>
+</html>
