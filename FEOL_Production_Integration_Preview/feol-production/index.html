@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FEOL — Haute Parfumerie | Full-Stack Luxury E-Commerce</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A09',
+            charcoal: '#141412',
+            'charcoal-light': '#1E1D1A',
+            gold: '#C9A96E',
+            'gold-light': '#DFC492',
+            alabaster: '#FAF8F5',
+            stone: '#8C867A',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          letterSpacing: {
+            'widest-xl': '0.24em',
+            'widest-2xl': '0.34em',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0A0A09;
+      color: #FAF8F5;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    ::selection { background-color: #C9A96E; color: #0A0A09; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0A09; }
+    ::-webkit-scrollbar-thumb { background: #2B2822; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C9A96E; }
+
+    .header-glass {
+      background: rgba(10, 10, 9, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(201, 169, 110, 0.16);
+    }
+    .img-shimmer {
+      background: linear-gradient(135deg, #171512 0%, #0E0D0B 50%, #1C1914 100%);
+    }
+    .intensity-fill { transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .drawer-panel { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .drawer-backdrop { transition: opacity 0.3s ease; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible; }
+      #invoice-print-area {
+        position: fixed;
+        left: 0; top: 0; width: 100%;
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-alabaster antialiased">
+
+  <!-- Announcement Bar -->
+  <div class="bg-charcoal border-b border-gold/15 text-[9px] sm:text-[10px] tracking-widest-xl uppercase text-stone py-2 text-center px-3 sm:px-6">
+    Complimentary Express Dispatch above <span class="text-gold">₹4,999</span> &nbsp;•&nbsp; Privilege Codes <span class="text-gold font-semibold">FEOL10</span> or <span class="text-gold font-semibold">ATELIER500</span> &nbsp;•&nbsp; Two 2ml Vials Included
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="sticky top-0 z-40 header-glass">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+      <nav class="hidden lg:flex items-center space-x-7 text-[10.5px] tracking-widest-xl uppercase text-alabaster/80">
+        <a href="#collection" class="hover:text-gold transition-colors">Collection</a>
+        <a href="#atelier" class="hover:text-gold transition-colors">Atelier</a>
+        <button onclick="openQuizModal()" class="hover:text-gold transition-colors uppercase tracking-widest-xl">Consultation</button>
+      </nav>
+
+      <button onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="lg:hidden text-alabaster hover:text-gold p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M3 7h18M3 12h18M3 17h12"/>
+        </svg>
+      </button>
+
+      <a href="#" class="flex flex-col items-center text-center group shrink-0">
+        <span class="font-serif text-2xl sm:text-3xl md:text-4xl tracking-widest-2xl text-alabaster group-hover:text-gold transition-colors font-light leading-none">FEOL</span>
+        <span class="text-[7px] sm:text-[7.5px] tracking-widest-2xl uppercase text-gold mt-1">FEOL Paris · Haute Parfumerie</span>
+      </a>
+
+      <div class="flex items-center space-x-1 sm:space-x-2.5">
+        <a href="/admin.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] border border-gold/25 rounded-sm text-[9.5px] tracking-widest uppercase text-alabaster/85 hover:border-gold hover:text-gold transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/></svg>
+          <span>Admin workspace</span>
+        </a>
+
+        <button onclick="openAdminPortal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] border border-gold/35 rounded-sm text-[9.5px] tracking-widest uppercase text-gold hover:bg-gold hover:text-obsidian transition-colors">
+          <span>Admin</span>
+        </button>
+
+        <button onclick="handleAccountClick()" class="flex items-center gap-1.5 text-alabaster/85 hover:text-gold transition-colors p-2.5 min-w-[44px] min-h-[44px] justify-center rounded-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0"/></svg>
+          <span id="account-label" class="hidden md:inline text-[10px] tracking-widest uppercase">Account</span>
+        </button>
+
+        <button onclick="openCart()" aria-label="Shopping Bag" class="flex items-center gap-2 text-alabaster hover:text-gold transition-colors p-2.5 min-w-[44px] min-h-[44px] justify-center rounded-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 8V6a3 3 0 016 0v2"/></svg>
+          <span id="header-cart-count" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gold text-obsidian text-[10px] font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-gold/15 bg-obsidian px-5 sm:px-8 py-5 space-y-3 text-xs tracking-widest-xl uppercase text-stone">
+      <a href="#collection" onclick="toggleMobileMenu()" class="block py-2 hover:text-gold">Collection</a>
+      <a href="#atelier" onclick="toggleMobileMenu()" class="block py-2 hover:text-gold">Atelier</a>
+      <button onclick="openQuizModal(); toggleMobileMenu();" class="block py-2 hover:text-gold uppercase text-left w-full">Consultation</button>
+      <a href="/admin.html" class="block py-2 hover:text-gold uppercase">Admin workspace</a>
+      <button onclick="openAdminPortal(); toggleMobileMenu();" class="block py-3 text-gold uppercase text-left w-full border-t border-gold/15">Admin Portal</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-[78vh] sm:min-h-[86vh] flex items-center justify-center overflow-hidden border-b border-gold/15">
+    <video autoplay muted loop playsinline
+      poster="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1920&q=85"
+      class="absolute inset-0 w-full h-full object-cover scale-105 opacity-65">
+      <source src="https://videos.pexels.com/video-files/6621359/6621359-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+    </video>
+    <div class="absolute inset-0 bg-gradient-to-b from-obsidian/80 via-obsidian/45 to-obsidian"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_15%,_rgba(10,10,9,0.88)_100%)]"></div>
+
+    <div class="relative z-10 text-center max-w-4xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
+      <div class="inline-flex items-center gap-3 mb-5 sm:mb-6">
+        <span class="w-6 sm:w-8 h-[1px] bg-gold"></span>
+        <span class="text-[9px] sm:text-[10px] tracking-widest-2xl uppercase text-gold">FEOL Paris · Haute Parfumerie</span>
+        <span class="w-6 sm:w-8 h-[1px] bg-gold"></span>
+      </div>
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl lg:text-[86px] font-light leading-[1.03] text-alabaster mb-5 sm:mb-6">
+        The Architecture<br/><span class="italic text-gold font-normal">of Scent</span>
+      </h1>
+      <p class="text-xs sm:text-sm md:text-base text-alabaster/80 font-light max-w-xl mx-auto leading-relaxed mb-8 sm:mb-10">
+        Small-batch FEOL extraits macerated for ninety days with Kannauj botanicals, Mysore sandalwood, and aged agarwood. Discover the collection and compose your own fragrance ritual.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <a href="#collection" class="w-full sm:w-auto px-8 sm:px-10 py-4 bg-gold text-obsidian text-[10.5px] font-semibold tracking-widest-xl uppercase hover:bg-gold-light transition-colors rounded-sm">
+          Explore Collection
+        </a>
+        <a href="/admin.html" class="w-full sm:w-auto px-8 sm:px-10 py-4 bg-obsidian/55 backdrop-blur-md border border-gold/60 text-alabaster text-[10.5px] tracking-widest-xl uppercase hover:border-gold hover:text-gold transition-colors rounded-sm">
+          Admin Control Room
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Storefront Catalog -->
+  <section id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
+      <div>
+        <span class="text-[10px] tracking-widest-2xl uppercase text-gold block mb-2">FEOL Archive · Live Commerce</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-light text-alabaster">Signature Compositions</h2>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="relative flex-1 sm:w-64">
+          <svg class="w-4 h-4 text-gold absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+          <input id="search-input" type="text" placeholder="Search by flacon or accord" class="w-full bg-charcoal border border-gold/25 rounded-sm pl-9 pr-3 py-3 text-xs text-alabaster placeholder-stone focus:outline-none focus:border-gold" />
+        </div>
+        <select id="sort-select" class="bg-charcoal border border-gold/25 rounded-sm px-3 py-3 text-xs text-alabaster focus:outline-none focus:border-gold">
+          <option value="featured">Sort: Curated Order</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Title: A – Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex overflow-x-auto flex-nowrap sm:flex-wrap gap-4 sm:gap-6 border-b border-gold/15 pb-3 mb-10 sm:mb-12" id="category-tabs">
+      <button data-cat="all" class="cat-tab shrink-0 text-[10px] sm:text-[10.5px] tracking-widest-xl uppercase text-gold border-b border-gold pb-3 -mb-[13px]">All Editions</button>
+      <button data-cat="Extrait de Parfum" class="cat-tab shrink-0 text-[10px] sm:text-[10.5px] tracking-widest-xl uppercase text-stone hover:text-alabaster pb-3 -mb-[13px]">Extrait de Parfum</button>
+      <button data-cat="Eau de Parfum" class="cat-tab shrink-0 text-[10px] sm:text-[10.5px] tracking-widest-xl uppercase text-stone hover:text-alabaster pb-3 -mb-[13px]">Eau de Parfum</button>
+      <button data-cat="Discovery Sets" class="cat-tab shrink-0 text-[10px] sm:text-[10.5px] tracking-widest-xl uppercase text-stone hover:text-alabaster pb-3 -mb-[13px]">Discovery Sets</button>
+      <button data-cat="Home Rituals" class="cat-tab shrink-0 text-[10px] sm:text-[10.5px] tracking-widest-xl uppercase text-stone hover:text-alabaster pb-3 -mb-[13px]">Home Rituals</button>
+    </div>
+
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 sm:gap-x-7 gap-y-10 sm:gap-y-12"></div>
+  </section>
+
+  <!-- Atelier Section -->
+  <section id="atelier" class="bg-charcoal/60 border-y border-gold/15">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[600px]">
+      <div class="lg:col-span-6 relative min-h-[320px] sm:min-h-[400px] overflow-hidden img-shimmer border-b lg:border-b-0 lg:border-r border-gold/15">
+        <img id="ing-img" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85" onerror="this.src='https://placehold.co/1200x800/141412/C9A96E?text=FEOL+Atelier'" alt="Botanical ingredient" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500" />
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-obsidian/25 to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8 sm:right-8">
+          <span id="ing-origin" class="text-[10px] tracking-widest-2xl uppercase text-gold block mb-1">Kannauj, Uttar Pradesh · 27.05° N</span>
+          <p id="ing-quote" class="font-serif text-xl sm:text-3xl italic text-alabaster font-light">“Steam-distilled in copper vessels before morning dew lifts.”</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
+        <span class="text-[10px] tracking-widest-2xl uppercase text-gold block mb-3">FEOL Atelier · Raw Materials</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-light text-alabaster mb-4 sm:mb-5">Macerated for Ninety Days</h2>
+        <p class="text-xs sm:text-sm text-stone font-light leading-relaxed mb-6 sm:mb-8">
+          Each FEOL formulation draws from traceable botanical absolutes harvested across India and the Mediterranean. Select an accord to inspect its origin.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 sm:mb-7">
+          <button onclick="selectIngredient('rose')" data-ing="rose" class="ing-btn border border-gold bg-gold/10 text-alabaster px-4 py-3.5 text-left rounded-sm transition-all">
+            <span class="block text-[9px] uppercase tracking-widest text-gold">01 · Heart</span>
+            <span class="font-serif text-lg">Kannauj Rose</span>
+          </button>
+          <button onclick="selectIngredient('sandalwood')" data-ing="sandalwood" class="ing-btn border border-gold/20 bg-obsidian/50 text-stone hover:border-gold/50 px-4 py-3.5 text-left rounded-sm transition-all">
+            <span class="block text-[9px] uppercase tracking-widest text-gold">02 · Base</span>
+            <span class="font-serif text-lg">Mysore Sandalwood</span>
+          </button>
+          <button onclick="selectIngredient('saffron')" data-ing="saffron" class="ing-btn border border-gold/20 bg-obsidian/50 text-stone hover:border-gold/50 px-4 py-3.5 text-left rounded-sm transition-all">
+            <span class="block text-[9px] uppercase tracking-widest text-gold">03 · Top</span>
+            <span class="font-serif text-lg">Kashmiri Saffron</span>
+          </button>
+          <button onclick="selectIngredient('ambergris')" data-ing="ambergris" class="ing-btn border border-gold/20 bg-obsidian/50 text-stone hover:border-gold/50 px-4 py-3.5 text-left rounded-sm transition-all">
+            <span class="block text-[9px] uppercase tracking-widest text-gold">04 · Fixative</span>
+            <span class="font-serif text-lg">Ambergris</span>
+          </button>
+        </div>
+
+        <p id="ing-desc" class="text-xs sm:text-sm text-alabaster/85 font-light leading-relaxed border-l border-gold pl-4 sm:pl-5">
+          Harvested at first light in Kannauj, Damask rose petals are hydro-distilled in traditional copper vessels to preserve their honeyed, spiced depth.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-obsidian pt-14 sm:pt-16 pb-10 border-t border-gold/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pb-12 border-b border-gold/15">
+      <div class="sm:col-span-2">
+        <p class="font-serif text-3xl sm:text-4xl tracking-widest-2xl text-alabaster mb-2">FEOL</p>
+        <p class="text-xs text-stone font-light max-w-sm leading-relaxed mb-4">
+          FEOL Paris &amp; Atelier — a considered collection of fine fragrance compositions.
+        </p>
+        <div class="flex flex-wrap gap-2 text-[9.5px] uppercase tracking-widest text-stone">
+          <span class="border border-gold/20 px-2.5 py-1 rounded-sm">Reference: FEOL-27-FL</span>
+          <span class="border border-gold/20 px-2.5 py-1 rounded-sm">Currency: INR (₹)</span>
+          <span class="border border-gold/20 px-2.5 py-1 rounded-sm text-gold">Secure Account Access</span>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs text-stone">
+        <p class="text-[10px] tracking-widest-xl uppercase text-gold mb-3">House Directory</p>
+        <a href="#collection" class="block hover:text-gold">Signature Compositions</a>
+        <a href="#atelier" class="block hover:text-gold">Raw Materials Archive</a>
+        <a href="/admin.html" class="block hover:text-gold">Admin workspace</a>
+        <button onclick="openAdminPortal()" class="block hover:text-gold text-left">Admin Portal</button>
+      </div>
+      <div class="space-y-2 text-xs text-stone">
+        <p class="text-[10px] tracking-widest-xl uppercase text-gold mb-3">Account Access</p>
+        <p>Secure customer accounts and verified staff access.</p>
+        <p class="pt-2 text-gold">Privileges: FEOL10 · ATELIER500</p>
+      </div>
+    </div>
+    <p class="text-center text-[10px] tracking-widest uppercase text-stone pt-8 px-4">FEOL Paris · All Rights Reserved.</p>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- Quick-View Modal                                                          -->
+  <!-- ========================================================================= -->
+  <div id="qv-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeQuickView()" class="absolute inset-0 bg-black/82 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-charcoal border border-gold/30 max-w-5xl w-full max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-12 rounded-sm shadow-2xl">
+      <button onclick="closeQuickView()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 bg-obsidian/85 hover:bg-gold hover:text-obsidian text-alabaster p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="md:col-span-5 relative min-h-[260px] sm:min-h-[340px] img-shimmer border-b md:border-b-0 md:border-r border-gold/15">
+        <img id="qv-img" src="" alt="" class="w-full h-full object-cover" />
+        <span id="qv-badge" class="absolute top-4 left-4 bg-obsidian/85 border border-gold/40 px-3 py-1 text-[9px] tracking-widest uppercase text-gold rounded-sm"></span>
+      </div>
+      <div class="md:col-span-7 p-5 sm:p-8 lg:p-10 flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <span id="qv-category" class="text-[10px] tracking-widest-xl uppercase text-gold"></span>
+            <span id="qv-stock-badge" class="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm"></span>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <h3 id="qv-title" class="font-serif text-3xl sm:text-4xl text-alabaster font-light"></h3>
+            <span id="qv-price" class="font-serif text-2xl text-gold"></span>
+          </div>
+          <p id="qv-desc" class="text-xs sm:text-sm text-stone font-light leading-relaxed mb-5"></p>
+          <div class="border-y border-gold/15 py-4 mb-5 space-y-2 text-xs">
+            <p class="text-[9.5px] tracking-widest-xl uppercase text-gold mb-2">Olfactory Architecture</p>
+            <div class="grid grid-cols-12"><span class="col-span-3 text-stone uppercase text-[10px]">Top</span><span id="qv-top" class="col-span-9 text-alabaster font-light"></span></div>
+            <div class="grid grid-cols-12"><span class="col-span-3 text-stone uppercase text-[10px]">Heart</span><span id="qv-heart" class="col-span-9 text-alabaster font-light"></span></div>
+            <div class="grid grid-cols-12"><span class="col-span-3 text-stone uppercase text-[10px]">Base</span><span id="qv-base" class="col-span-9 text-alabaster font-light"></span></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
+            <div>
+              <div class="flex justify-between text-[10px] uppercase tracking-widest text-stone mb-1"><span>Longevity</span><span id="qv-lon-val" class="text-gold"></span></div>
+              <div class="h-1 bg-obsidian rounded-full overflow-hidden"><div id="qv-lon-bar" class="h-full bg-gold intensity-fill" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] uppercase tracking-widest text-stone mb-1"><span>Sillage</span><span id="qv-sil-val" class="text-gold"></span></div>
+              <div class="h-1 bg-obsidian rounded-full overflow-hidden"><div id="qv-sil-bar" class="h-full bg-gold intensity-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div id="qv-sizes" class="flex flex-wrap gap-2"></div>
+          <button id="qv-add-btn" class="w-full py-4 bg-gold text-obsidian text-[11px] font-semibold tracking-widest-xl uppercase hover:bg-gold-light rounded-sm disabled:opacity-40 disabled:cursor-not-allowed">Add to Bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Consultation Quiz Modal                                                   -->
+  <!-- ========================================================================= -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeQuizModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-charcoal border border-gold/30 max-w-2xl w-full p-6 sm:p-10 rounded-sm shadow-2xl max-h-[90vh] overflow-y-auto">
+      <button onclick="closeQuizModal()" class="absolute top-3 right-3 text-stone hover:text-gold p-2.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="mb-6">
+        <span class="text-[10px] tracking-widest-xl uppercase text-gold block mb-2">FEOL Consultation · <span id="quiz-step-label">Stage 1 of 3</span></span>
+        <div class="h-[2px] bg-obsidian"><div id="quiz-progress" class="h-full bg-gold transition-all duration-500" style="width:33%"></div></div>
+      </div>
+      <div id="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Shopping Bag Drawer                                                       -->
+  <!-- ========================================================================= -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="cart-backdrop" onclick="closeCart()" class="absolute inset-0 bg-black/75 backdrop-blur-sm opacity-0 drawer-backdrop"></div>
+    <aside id="cart-panel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-charcoal border-l border-gold/25 flex flex-col translate-x-full drawer-panel">
+      <div class="p-5 border-b border-gold/15 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-2xl text-alabaster">Shopping Bag</h3>
+          <p class="text-[10px] uppercase tracking-widest text-stone"><span id="cart-count-label">0</span> selections</p>
+        </div>
+        <button onclick="closeCart()" class="text-stone hover:text-gold p-2.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="px-5 py-3 bg-obsidian/80 border-b border-gold/15">
+        <p id="shipping-meter-text" class="text-[11px] text-stone mb-1.5"></p>
+        <div class="h-1 bg-charcoal-light rounded-full overflow-hidden"><div id="shipping-meter-bar" class="h-full bg-gold transition-all duration-500" style="width:0%"></div></div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+        <div id="cart-items-list" class="space-y-4"></div>
+        <div class="pt-4 border-t border-gold/15">
+          <label class="text-[10px] uppercase tracking-widest text-gold block mb-2">Privilege Code (FEOL10 · ATELIER500)</label>
+          <div class="flex gap-2">
+            <input id="promo-input" type="text" placeholder="Enter privilege code" class="flex-1 bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster uppercase focus:outline-none focus:border-gold" />
+            <button onclick="applyPromoCode()" class="px-4 py-2.5 border border-gold/60 text-gold text-[10px] uppercase tracking-widest hover:bg-gold hover:text-obsidian rounded-sm">Apply</button>
+          </div>
+          <p id="promo-feedback" class="text-[11px] mt-1.5 hidden"></p>
+        </div>
+        <div class="pt-4 border-t border-gold/15">
+          <p class="text-[10px] uppercase tracking-widest text-gold mb-1">Complimentary 2ml Vials (<span id="vial-count">0</span>/2)</p>
+          <div id="vial-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"></div>
+        </div>
+      </div>
+      <div class="p-5 border-t border-gold/15 bg-obsidian space-y-2.5 text-xs">
+        <div class="flex justify-between text-stone"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+        <div id="cart-discount-row" class="flex justify-between text-emerald-400 hidden"><span>Privilege Reduction</span><span id="cart-discount">-₹0</span></div>
+        <div class="flex justify-between items-baseline pt-2 border-t border-gold/15">
+          <span class="uppercase tracking-widest text-alabaster">Estimated Total</span>
+          <span id="cart-est-total" class="font-serif text-2xl text-gold">₹0</span>
+        </div>
+        <button id="checkout-open-btn" onclick="openCheckoutModal()" class="w-full py-3.5 bg-gold text-obsidian text-[11px] font-semibold tracking-widest-xl uppercase hover:bg-gold-light rounded-sm disabled:opacity-40 disabled:cursor-not-allowed">Proceed to Acquisition</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Checkout Modal                                                            -->
+  <!-- ========================================================================= -->
+  <div id="checkout-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-charcoal border border-gold/30 max-w-4xl w-full max-h-[92vh] overflow-y-auto rounded-sm shadow-2xl p-5 sm:p-8">
+      <button onclick="closeCheckoutModal()" class="absolute top-3 right-3 text-stone hover:text-gold p-2.5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <span class="text-[10px] tracking-widest-2xl uppercase text-gold block mb-1">Atomic Order Reservation · POST /api/orders</span>
+      <h3 class="font-serif text-2xl sm:text-3xl text-alabaster mb-6">Delivery &amp; Settlement</h3>
+      <form id="checkout-form" onsubmit="submitOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Full Name</label><input id="co-name" required type="text" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+            <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Email Address</label><input id="co-email" required type="email" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Telephone</label><input id="co-phone" required type="tel" placeholder="+91 98XXXXXXXX" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+            <div>
+              <label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Destination Region</label>
+              <select id="co-state" onchange="updateCheckoutSummary()" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none">
+                <option value="Maharashtra">Maharashtra</option><option value="Punjab">Punjab</option><option value="Delhi">Delhi</option>
+                <option value="Karnataka">Karnataka</option><option value="Gujarat">Gujarat</option><option value="Tamil Nadu">Tamil Nadu</option><option value="West Bengal">West Bengal</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Street Address</label><input id="co-address" required type="text" placeholder="Residence, Street, Landmark" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">City</label><input id="co-city" required type="text" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+            <div><label class="text-[10px] uppercase tracking-widest text-stone block mb-1">Postal Code</label><input id="co-pin" required type="text" maxlength="6" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" /></div>
+          </div>
+          <div class="pt-3">
+            <p class="text-[10px] uppercase tracking-widest text-gold mb-2">Settlement Method</p>
+            <div class="grid grid-cols-1 gap-2.5">
+              <label class="flex items-center gap-2 p-3 border border-gold/30 bg-obsidian rounded-sm cursor-pointer text-xs"><input type="radio" name="co-pay" value="Pay on Delivery" checked class="accent-[#C9A96E]" /><span>Cash on Delivery (COD)</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 bg-obsidian border border-gold/20 p-5 rounded-sm flex flex-col justify-between space-y-5">
+          <div>
+            <h4 class="text-[10px] uppercase tracking-widest-xl text-gold mb-3 pb-2 border-b border-gold/15">Commercial Ledger</h4>
+            <div id="co-items" class="space-y-2 text-xs mb-4 max-h-40 overflow-y-auto pr-1"></div>
+            <div class="space-y-2 text-xs border-t border-gold/15 pt-3">
+              <div class="flex justify-between text-stone"><span>Subtotal</span><span id="co-sub">₹0</span></div>
+              <div id="co-disc-row" class="flex justify-between text-emerald-400 hidden"><span>Privilege Reduction</span><span id="co-disc">-₹0</span></div>
+              <div class="flex justify-between text-stone"><span>Taxes &amp; Duties (18%)</span><span id="co-tax">₹0</span></div>
+              <div class="flex justify-between text-stone"><span>Dispatch</span><span id="co-ship">₹0</span></div>
+              <div class="flex justify-between items-baseline border-t border-gold/20 pt-3">
+                <span class="uppercase tracking-widest text-alabaster">Total Payable</span>
+                <span id="co-total" class="font-serif text-3xl text-gold">₹0</span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-4 bg-gold text-obsidian text-[11px] font-semibold tracking-widest-xl uppercase hover:bg-gold-light rounded-sm">Complete Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Printable Commercial Invoice Modal                                        -->
+  <!-- ========================================================================= -->
+  <div id="invoice-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-3 sm:p-5">
+    <div onclick="closeInvoiceModal()" class="absolute inset-0 bg-black/88 backdrop-blur-sm no-print"></div>
+    <div id="invoice-print-area" class="relative z-10 bg-alabaster text-obsidian max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 rounded-sm shadow-2xl">
+      <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-stone/30 pb-5 mb-6">
+        <div>
+          <h3 class="font-serif text-3xl tracking-widest text-obsidian">FEOL</h3>
+          <p class="text-[10px] uppercase tracking-widest text-stone">Commercial Invoice · Order Receipt</p>
+          <p class="text-[11px] text-stone mt-1">14 Rope Walk Lane, Fort, Mumbai 400001</p>
+        </div>
+        <div class="sm:text-right">
+          <p class="text-xs font-semibold uppercase tracking-wider" id="inv-id"></p>
+          <p class="text-[11px] text-stone" id="inv-date"></p>
+          <span class="inline-block mt-1 px-2 py-0.5 bg-obsidian text-gold text-[9px] uppercase tracking-widest" id="inv-status"></span>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-6">
+        <div><p class="text-[10px] uppercase tracking-widest text-stone mb-1">Recipient</p><p class="font-semibold" id="inv-customer"></p><p class="text-stone" id="inv-address"></p><p class="text-stone" id="inv-phone"></p></div>
+        <div class="sm:text-right"><p class="text-[10px] uppercase tracking-widest text-stone mb-1">Settlement</p><p class="font-semibold" id="inv-pay"></p><p class="text-stone mt-1" id="inv-vials"></p></div>
+      </div>
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full text-xs border-collapse">
+          <thead><tr class="border-y border-stone/40 text-left uppercase text-[10px] text-stone"><th class="py-2">Composition</th><th class="py-2 text-center">Format</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Amount</th></tr></thead>
+          <tbody id="inv-items" class="divide-y divide-stone/20"></tbody>
+        </table>
+      </div>
+      <div class="max-w-xs ml-auto space-y-1.5 text-xs border-t border-stone/30 pt-3">
+        <div class="flex justify-between"><span>Subtotal</span><span id="inv-sub"></span></div>
+        <div class="flex justify-between text-emerald-700" id="inv-disc-row"><span>Privilege Reduction</span><span id="inv-disc"></span></div>
+        <div class="flex justify-between"><span>Taxes &amp; Duties (18%)</span><span id="inv-tax"></span></div>
+        <div class="flex justify-between"><span>Dispatch</span><span id="inv-ship"></span></div>
+        <div class="flex justify-between font-semibold text-base border-t border-obsidian pt-2"><span>Total Settled</span><span id="inv-total"></span></div>
+      </div>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3 no-print">
+        <button onclick="window.print()" class="flex-1 py-3 bg-obsidian text-gold text-[10.5px] uppercase tracking-widest font-semibold">Print Commercial Invoice</button>
+        <button onclick="closeInvoiceModal()" class="px-6 py-3 border border-obsidian text-obsidian text-[10.5px] uppercase tracking-widest">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Auth Modal (Register / Login with PBKDF2-SHA256 + Bearer Session)        -->
+  <!-- ========================================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4">
+    <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-charcoal border border-gold/30 max-w-md w-full p-6 sm:p-7 rounded-sm shadow-2xl">
+      <button onclick="closeAuthModal()" class="absolute top-3 right-3 text-stone hover:text-gold p-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      <div class="flex gap-4 border-b border-gold/15 pb-3 mb-4 text-[10.5px] uppercase tracking-widest">
+        <button id="auth-tab-login" onclick="switchAuthMode('login')" class="text-gold border-b border-gold pb-3 -mb-[13px]">Sign In</button>
+        <button id="auth-tab-register" onclick="switchAuthMode('register')" class="text-stone hover:text-alabaster pb-3 -mb-[13px]">Register</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3 mb-4">
+        <input id="auth-name" type="text" placeholder="Full Name" class="hidden w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" />
+        <input id="auth-email" required type="email" placeholder="Email address" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" />
+        <input id="auth-pass" required type="password" placeholder="Passphrase" class="w-full bg-obsidian border border-gold/25 rounded-sm px-3 py-2.5 text-xs text-alabaster focus:border-gold focus:outline-none" />
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 bg-gold text-obsidian text-[10.5px] font-semibold uppercase tracking-widest hover:bg-gold-light rounded-sm">Authenticate</button>
+      </form>
+      <div class="border-t border-gold/15 pt-3 grid grid-cols-2 gap-2">
+        <p class="text-[10px] text-stone">New customers can create an account. Staff access is granted separately by the FEOL owner.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders Drawer -->
+  <div id="orders-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeOrdersDrawer()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-charcoal border-l border-gold/25 flex flex-col">
+      <div class="p-5 border-b border-gold/15 flex items-center justify-between">
+        <div><h3 class="font-serif text-2xl text-alabaster">Account &amp; Orders</h3><p id="my-account-email" class="text-[10px] uppercase tracking-widest text-gold"></p></div>
+        <div class="flex items-center gap-3">
+          <button onclick="logoutUser()" class="text-[10px] uppercase tracking-widest text-stone hover:text-red-400">Sign Out</button>
+          <button onclick="closeOrdersDrawer()" class="text-stone hover:text-gold p-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+      <div id="my-orders-list" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- Admin Portal Modal                                                        -->
+  <!-- ========================================================================= -->
+  <div id="admin-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-2 sm:p-5">
+    <div onclick="closeAdminPortal()" class="absolute inset-0 bg-black/90 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-charcoal border border-gold/35 max-w-6xl w-full max-h-[94vh] flex flex-col rounded-sm shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-6 py-4 bg-obsidian border-b border-gold/20 flex flex-wrap items-center justify-between gap-3">
+        <div><span class="text-[9px] uppercase tracking-widest-2xl text-gold block">GET /api/admin/metrics</span><h3 class="font-serif text-xl sm:text-2xl text-alabaster">FEOL Admin Portal</h3></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportAdminDB()" class="px-3 py-2 border border-gold/35 text-[9.5px] uppercase tracking-widest text-gold hover:bg-gold hover:text-obsidian rounded-sm">Export JSON DB</button>
+          <button onclick="closeAdminPortal()" class="text-stone hover:text-gold p-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 sm:p-5 border-b border-gold/15 bg-charcoal-light">
+        <div class="bg-obsidian border border-gold/20 p-3.5 rounded-sm"><p class="text-[9.5px] uppercase tracking-widest text-stone">Revenue</p><p id="kpi-rev" class="font-serif text-xl sm:text-2xl text-gold mt-1">₹0</p></div>
+        <div class="bg-obsidian border border-gold/20 p-3.5 rounded-sm"><p class="text-[9.5px] uppercase tracking-widest text-stone">Orders</p><p id="kpi-orders" class="font-serif text-xl sm:text-2xl text-alabaster mt-1">0</p></div>
+        <div class="bg-obsidian border border-gold/20 p-3.5 rounded-sm"><p class="text-[9.5px] uppercase tracking-widest text-stone">Low Stock</p><p id="kpi-low" class="font-serif text-xl sm:text-2xl text-amber-400 mt-1">0</p></div>
+        <div class="bg-obsidian border border-gold/20 p-3.5 rounded-sm"><p class="text-[9.5px] uppercase tracking-widest text-stone">Customers</p><p id="kpi-cust" class="font-serif text-xl sm:text-2xl text-emerald-400 mt-1">0</p></div>
+      </div>
+      <div class="flex overflow-x-auto gap-6 px-4 sm:px-6 border-b border-gold/15 bg-obsidian/60 text-[10.5px] uppercase tracking-widest">
+        <button onclick="switchAdminTab('orders')" data-atab="orders" class="admin-tab shrink-0 py-3 text-gold border-b border-gold">Orders</button>
+        <button onclick="switchAdminTab('inventory')" data-atab="inventory" class="admin-tab shrink-0 py-3 text-stone hover:text-alabaster">Inventory &amp; Products</button>
+        <button onclick="switchAdminTab('coupons')" data-atab="coupons" class="admin-tab shrink-0 py-3 text-stone hover:text-alabaster">Coupons</button>
+      </div>
+      <div id="admin-content" class="flex-1 overflow-y-auto p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] bg-obsidian border border-gold/60 px-6 py-3 text-[10.5px] tracking-widest uppercase text-alabaster shadow-2xl opacity-0 pointer-events-none transition-all duration-300 rounded-sm whitespace-nowrap"></div>
+
+  <script>
+    const FeolApiClient = {
+      token() { return localStorage.getItem('FEOL_BEARER_TOKEN') || ''; },
+      async request(path, { method = 'GET', body = null } = {}) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (this.token()) headers.Authorization = `Bearer ${this.token()}`;
+          const response = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+          const data = await response.json().catch(() => ({}));
+          if (data.token) localStorage.setItem('FEOL_BEARER_TOKEN', data.token);
+          if (!response.ok) return { status: response.status, error: data.error || data.message || 'Request failed.', data };
+          return { status: response.status, data };
+        } catch (error) {
+          return { status: 0, error: 'Unable to reach FEOL services. Please try again.' };
+        }
+      }
+    };
+
+    const STATUS_STEPS = ['Confirmed', 'Hand-Poured', 'Dispatched', 'Delivered'];
+
+    // =========================================================================
+    // Storefront State & UI
+    // =========================================================================
+    let state = {
+      products: [],
+      category: 'all',
+      search: '',
+      sort: 'featured',
+      cart: JSON.parse(localStorage.getItem('FEOL_CART') || '[]'),
+      vials: [],
+      appliedCoupon: null,
+      currentUser: null,
+      authMode: 'login',
+      adminTab: 'orders',
+      backendFile: 'server.js',
+      qvProduct: null,
+      qvSize: null,
+      quizStep: 1,
+      quizAnswers: {}
+    };
+
+    const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+    const saveCart = () => localStorage.setItem('FEOL_CART', JSON.stringify(state.cart));
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('opacity-0', 'pointer-events-none'), 2600);
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+    async function refreshProducts() {
+      const res = await FeolApiClient.request('/api/products');
+      state.products = res.data || [];
+      renderProducts();
+    }
+
+    function renderProducts() {
+      let items = [...state.products];
+      if (state.category !== 'all') items = items.filter(p => p.category === state.category);
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase();
+        items = items.filter(p => p.name.toLowerCase().includes(q) || p.notes.toLowerCase().includes(q) || p.family.toLowerCase().includes(q));
+      }
+      if (state.sort === 'price-asc') items.sort((a, b) => Object.values(a.prices)[0] - Object.values(b.prices)[0]);
+      if (state.sort === 'price-desc') items.sort((a, b) => Object.values(b.prices)[0] - Object.values(a.prices)[0]);
+      if (state.sort === 'name-asc') items.sort((a, b) => a.name.localeCompare(b.name));
+
+      const grid = document.getElementById('product-grid');
+      if (!items.length) { grid.innerHTML = `<div class="col-span-full text-center py-16 font-serif text-2xl italic text-stone">No FEOL creations match your filter.</div>`; return; }
+
+      grid.innerHTML = items.map(p => {
+        const sz = Object.keys(p.prices).includes('50ml') ? '50ml' : Object.keys(p.prices)[0];
+        const badge = p.stock === 0
+          ? `<span class="text-[9px] uppercase tracking-wider px-2 py-0.5 bg-red-950/80 border border-red-500/40 text-red-300 rounded-sm">Sold Out</span>`
+          : p.stock <= 4
+            ? `<span class="text-[9px] uppercase tracking-wider px-2 py-0.5 bg-amber-950/80 border border-amber-500/40 text-amber-300 rounded-sm">${p.stock} left</span>`
+            : `<span class="text-[9px] uppercase tracking-wider px-2 py-0.5 bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 rounded-sm">In Stock</span>`;
+
+        return `<article class="group flex flex-col">
+          <div onclick="openQuickView('${p.id}')" class="relative aspect-[3/4] overflow-hidden img-shimmer border border-gold/15 group-hover:border-gold/55 rounded-sm cursor-pointer mb-3.5 transition-all">
+            <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/600x800/141412/C9A96E?text=FEOL'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/20"></div>
+            <span class="absolute top-3 left-3 bg-obsidian/85 border border-gold/30 px-2.5 py-1 text-[8.5px] uppercase tracking-widest text-gold rounded-sm">${p.family}</span>
+            <div class="absolute top-3 right-3">${badge}</div>
+          </div>
+          <div class="flex items-start justify-between gap-2">
+            <h3 onclick="openQuickView('${p.id}')" class="font-serif text-xl sm:text-2xl text-alabaster hover:text-gold cursor-pointer leading-tight">${p.name}</h3>
+            <span class="font-serif text-lg sm:text-xl text-gold whitespace-nowrap">${inr(p.prices[sz])}</span>
+          </div>
+          <p class="text-[11px] text-stone font-light mt-1 mb-3 line-clamp-1">${p.notes}</p>
+          <div class="mt-auto pt-2.5 border-t border-gold/15 flex items-center justify-between gap-2">
+            <span class="text-[9.5px] uppercase tracking-widest text-stone">${sz}</span>
+            <button ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart('${p.id}','${sz}')" class="px-4 py-2.5 border border-gold/45 text-[9.5px] tracking-widest uppercase text-alabaster hover:bg-gold hover:text-obsidian rounded-sm disabled:opacity-35">Add to Bag</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.cat-tab').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-tab').forEach(b => { b.classList.remove('text-gold', 'border-b', 'border-gold'); b.classList.add('text-stone'); });
+      btn.classList.add('text-gold', 'border-b', 'border-gold'); btn.classList.remove('text-stone');
+      state.category = btn.dataset.cat; renderProducts();
+    }));
+    document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; renderProducts(); });
+    document.getElementById('sort-select').addEventListener('change', e => { state.sort = e.target.value; renderProducts(); });
+
+    const ING_DATA = {
+      rose: { img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=85', origin: 'Kannauj, Uttar Pradesh · 27.05° N', quote: '“Steam-distilled in copper vessels before morning dew lifts.”', desc: 'Harvested at first light in Kannauj, Damask rose petals are hydro-distilled in traditional copper vessels to preserve their honeyed, spiced depth.' },
+      sandalwood: { img: 'https://images.unsplash.com/photo-1602928321679-560bb453f190?auto=format&fit=crop&w=1200&q=85', origin: 'Mysore, Karnataka · 12.29° N', quote: '“Creamy, meditative heartwood aged for over three decades.”', desc: 'Sustainably sourced heartwood from mature reserves in Mysore, yielding a silky lactonic oil prized for longevity.' },
+      saffron: { img: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=85', origin: 'Pampore, Kashmir · 34.02° N', quote: '“Crimson threads hand-plucked during first autumn frost.”', desc: 'Hand-harvested Kashmiri saffron lends a luminous, leathery warmth to our darkest FEOL extraits.' },
+      ambergris: { img: 'https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=1200&q=85', origin: 'Indian Ocean Littoral', quote: '“Sun-cured marine treasure lending mineral skin-like radiance.”', desc: 'Aged ambergris accord anchors every FEOL extrait with luminous saltiness and multi-day tenacity.' }
+    };
+    function selectIngredient(k) {
+      const d = ING_DATA[k];
+      const img = document.getElementById('ing-img');
+      img.style.opacity = '0.25'; setTimeout(() => { img.src = d.img; img.style.opacity = '1'; }, 200);
+      document.getElementById('ing-origin').textContent = d.origin;
+      document.getElementById('ing-quote').textContent = d.quote;
+      document.getElementById('ing-desc').textContent = d.desc;
+      document.querySelectorAll('.ing-btn').forEach(b => b.className = b.dataset.ing === k ? 'ing-btn border border-gold bg-gold/10 text-alabaster px-4 py-3.5 text-left rounded-sm' : 'ing-btn border border-gold/20 bg-obsidian/50 text-stone hover:border-gold/50 px-4 py-3.5 text-left rounded-sm');
+    }
+
+    // Quick-View
+    function openQuickView(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      state.qvProduct = p;
+      const keys = Object.keys(p.prices); state.qvSize = keys.includes('50ml') ? '50ml' : keys[0];
+      document.getElementById('qv-img').src = p.image; document.getElementById('qv-badge').textContent = p.family;
+      document.getElementById('qv-category').textContent = p.category; document.getElementById('qv-title').textContent = p.name;
+      document.getElementById('qv-desc').textContent = p.desc; document.getElementById('qv-top').textContent = p.top;
+      document.getElementById('qv-heart').textContent = p.heart; document.getElementById('qv-base').textContent = p.base;
+      const sb = document.getElementById('qv-stock-badge');
+      sb.textContent = p.stock === 0 ? 'Sold Out' : `In Stock (${p.stock})`;
+      sb.className = `text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-sm ${p.stock === 0 ? 'bg-red-950 text-red-300 border border-red-500/40' : 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'}`;
+      renderQVSizes();
+      const m = document.getElementById('qv-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => { document.getElementById('qv-lon-val').textContent = p.longevity + '%'; document.getElementById('qv-lon-bar').style.width = p.longevity + '%'; document.getElementById('qv-sil-val').textContent = p.sillage + '%'; document.getElementById('qv-sil-bar').style.width = p.sillage + '%'; }, 100);
+    }
+    function renderQVSizes() {
+      const p = state.qvProduct;
+      document.getElementById('qv-price').textContent = inr(p.prices[state.qvSize]);
+      document.getElementById('qv-sizes').innerHTML = Object.keys(p.prices).map(s => `<button onclick="state.qvSize='${s}'; renderQVSizes()" class="flex-1 min-w-[85px] py-2.5 border text-[10.5px] uppercase tracking-widest rounded-sm ${state.qvSize === s ? 'border-gold text-gold bg-gold/10' : 'border-gold/25 text-stone'}">${s}</button>`).join('');
+      const b = document.getElementById('qv-add-btn'); b.disabled = p.stock === 0; b.textContent = p.stock === 0 ? 'Sold Out' : `Add to Bag — ${inr(p.prices[state.qvSize])}`;
+      b.onclick = () => { addToCart(p.id, state.qvSize); closeQuickView(); };
+    }
+    function closeQuickView() { const m = document.getElementById('qv-modal'); m.classList.add('hidden'); m.classList.remove('flex'); document.getElementById('qv-lon-bar').style.width = '0%'; document.getElementById('qv-sil-bar').style.width = '0%'; }
+
+    // Consultation Quiz
+    function openQuizModal() { state.quizStep = 1; state.quizAnswers = {}; renderQuiz(); const m = document.getElementById('quiz-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeQuizModal() { const m = document.getElementById('quiz-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function answerQuiz(k, v) { state.quizAnswers[k] = v; state.quizStep++; renderQuiz(); }
+    function renderQuiz() {
+      const body = document.getElementById('quiz-body'), lbl = document.getElementById('quiz-step-label'), bar = document.getElementById('quiz-progress');
+      if (state.quizStep === 1) { lbl.textContent = 'Stage 1 of 3'; bar.style.width = '33%'; body.innerHTML = `<h3 class="font-serif text-3xl text-alabaster mb-5">Which mood defines your evening?</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="answerQuiz('mood','dark')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Opulent & Dark</p></button><button onclick="answerQuiz('mood','fresh')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Crisp & Luminous</p></button><button onclick="answerQuiz('mood','floral')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Velvet & Floral</p></button><button onclick="answerQuiz('mood','calm')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Warm & Meditative</p></button></div>`; }
+      else if (state.quizStep === 2) { lbl.textContent = 'Stage 2 of 3'; bar.style.width = '66%'; body.innerHTML = `<h3 class="font-serif text-3xl text-alabaster mb-5">Preferred occasion?</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="answerQuiz('occ','gala')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Evening & Formal</p></button><button onclick="answerQuiz('occ','daily')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Signature Daily Wear</p></button></div>`; }
+      else if (state.quizStep === 3) { lbl.textContent = 'Stage 3 of 3'; bar.style.width = '100%'; body.innerHTML = `<h3 class="font-serif text-3xl text-alabaster mb-5">Desired presence?</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><button onclick="answerQuiz('proj','bold')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Architectural Trail</p></button><button onclick="answerQuiz('proj','skin')" class="p-4 border border-gold/25 hover:border-gold bg-obsidian text-left rounded-sm"><p class="font-serif text-xl text-alabaster">Close & Intimate</p></button></div>`; }
+      else {
+        const targetId = state.quizAnswers.mood === 'fresh' ? 'feol-bergamote-solis' : state.quizAnswers.mood === 'floral' ? 'feol-rose-kannauj' : state.quizAnswers.mood === 'calm' ? 'feol-saffron-santal' : 'feol-oud-royale';
+        const rec = state.products.find(p => p.id === targetId) || state.products[0];
+        const sz = Object.keys(rec.prices).includes('50ml') ? '50ml' : Object.keys(rec.prices)[0];
+        lbl.textContent = 'Recommended Composition';
+        body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center"><img src="${rec.image}" class="sm:col-span-5 aspect-[3/4] object-cover border border-gold/30 rounded-sm" /><div class="sm:col-span-7"><span class="text-[10px] uppercase tracking-widest text-gold">${rec.family}</span><h3 class="font-serif text-3xl text-alabaster my-1">${rec.name}</h3><p class="font-serif text-xl text-gold mb-3">${inr(rec.prices[sz])} (${sz})</p><p class="text-xs text-stone mb-5">${rec.desc}</p><button onclick="addToCart('${rec.id}','${sz}'); closeQuizModal();" class="w-full py-3 bg-gold text-obsidian text-[10px] font-semibold uppercase tracking-widest rounded-sm">Add to Bag</button></div></div>`;
+      }
+    }
+
+    // Cart & Coupons
+    const VIALS = ['FEOL Oud Royale', 'FEOL Saffron & Santal', 'FEOL Rose de Kannauj', 'FEOL Ambre Nocturne', 'FEOL Bergamote Solis', 'FEOL Neroli Blanc'];
+    function addToCart(id, size) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return showToast('Unavailable in reserve.');
+      const ex = state.cart.find(i => i.id === id && i.size === size);
+      if (ex) ex.qty++; else state.cart.push({ id: p.id, name: p.name, image: p.image, size, price: p.prices[size], qty: 1 });
+      saveCart(); renderCart(); showToast(`${p.name} added.`); openCart();
+    }
+    function changeQty(i, d) { state.cart[i].qty += d; if (state.cart[i].qty <= 0) state.cart.splice(i, 1); saveCart(); renderCart(); }
+    function toggleVial(v) { const i = state.vials.indexOf(v); if (i > -1) state.vials.splice(i, 1); else if (state.vials.length < 2) state.vials.push(v); renderCart(); }
+    async function applyPromoCode() {
+      const code = document.getElementById('promo-input').value;
+      const sub = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const res = await FeolApiClient.request('/api/coupons/validate', { method: 'POST', body: { code, subtotal: sub } });
+      const fb = document.getElementById('promo-feedback'); fb.classList.remove('hidden', 'text-emerald-400', 'text-red-400');
+      if (res.data?.valid) { state.appliedCoupon = res.data.coupon; fb.classList.add('text-emerald-400'); }
+      else { state.appliedCoupon = null; fb.classList.add('text-red-400'); }
+      fb.textContent = res.data?.msg || res.error; renderCart();
+    }
+    function calcTotals() {
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      let discount = 0;
+      if (state.appliedCoupon && subtotal >= state.appliedCoupon.minOrder) discount = state.appliedCoupon.type === 'percent' ? Math.round(subtotal * (state.appliedCoupon.value / 100)) : state.appliedCoupon.value;
+      const taxable = Math.max(0, subtotal - discount);
+      const tax = Math.round(taxable * 0.18);
+      const shipping = taxable === 0 || taxable >= 4999 ? 0 : 250;
+      return { subtotal, discount, taxable, tax, shipping, total: taxable + tax + shipping };
+    }
+    function renderCart() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('header-cart-count').textContent = count; document.getElementById('cart-count-label').textContent = count;
+      const { subtotal, discount, total } = calcTotals();
+      document.getElementById('cart-subtotal').textContent = inr(subtotal); document.getElementById('cart-est-total').textContent = inr(total);
+      document.getElementById('checkout-open-btn').disabled = state.cart.length === 0;
+      const dr = document.getElementById('cart-discount-row'); if (discount > 0) { dr.classList.remove('hidden'); document.getElementById('cart-discount').textContent = '-' + inr(discount); } else dr.classList.add('hidden');
+      const diff = Math.max(0, 4999 - subtotal);
+      document.getElementById('shipping-meter-bar').style.width = Math.min(100, (subtotal / 4999) * 100) + '%';
+      document.getElementById('shipping-meter-text').innerHTML = diff === 0 ? `<span class="text-gold">Complimentary Express Dispatch Unlocked</span>` : `Add <span class="text-gold">${inr(diff)}</span> for complimentary dispatch`;
+      document.getElementById('cart-items-list').innerHTML = state.cart.length ? state.cart.map((it, i) => `<div class="flex gap-3 border-b border-gold/15 pb-3 items-center"><img src="${it.image}" class="w-14 h-18 object-cover rounded-sm" /><div class="flex-1 min-w-0"><p class="font-serif text-lg text-alabaster truncate">${it.name}</p><p class="text-[10px] uppercase text-stone">${it.size} · ${inr(it.price)}</p><div class="flex items-center gap-2 mt-1.5"><button onclick="changeQty(${i},-1)" class="w-7 h-7 border border-gold/30 text-xs">-</button><span class="text-xs w-4 text-center">${it.qty}</span><button onclick="changeQty(${i},1)" class="w-7 h-7 border border-gold/30 text-xs">+</button></div></div><p class="font-serif text-lg text-gold">${inr(it.price * it.qty)}</p></div>`).join('') : `<p class="text-center py-8 font-serif italic text-stone text-xl">Your bag is empty.</p>`;
+      document.getElementById('vial-count').textContent = state.vials.length;
+      document.getElementById('vial-grid').innerHTML = VIALS.map(v => `<button onclick="toggleVial('${v}')" class="text-left px-2.5 py-2 text-[10px] border rounded-sm ${state.vials.includes(v) ? 'border-gold text-gold bg-gold/10' : 'border-gold/20 text-stone'}">${state.vials.includes(v) ? 'Selected · ' : '+ '}${v}</button>`).join('');
+    }
+    function openCart() { const d = document.getElementById('cart-drawer'); d.classList.remove('hidden'); requestAnimationFrame(() => { document.getElementById('cart-backdrop').classList.remove('opacity-0'); document.getElementById('cart-panel').classList.remove('translate-x-full'); }); }
+    function closeCart() { document.getElementById('cart-backdrop').classList.add('opacity-0'); document.getElementById('cart-panel').classList.add('translate-x-full'); setTimeout(() => document.getElementById('cart-drawer').classList.add('hidden'), 380); }
+
+    // Checkout & Invoice
+    function openCheckoutModal() { closeCart(); if (state.currentUser) { document.getElementById('co-name').value = state.currentUser.name || ''; document.getElementById('co-email').value = state.currentUser.email || ''; } updateCheckoutSummary(); const m = document.getElementById('checkout-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCheckoutModal() { const m = document.getElementById('checkout-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function updateCheckoutSummary() {
+      const { subtotal, discount, tax, shipping, total } = calcTotals();
+      document.getElementById('co-items').innerHTML = state.cart.map(i => `<div class="flex justify-between"><span>${i.name} (${i.size}) × ${i.qty}</span><span>${inr(i.price * i.qty)}</span></div>`).join('');
+      document.getElementById('co-sub').textContent = inr(subtotal);
+      const dr = document.getElementById('co-disc-row'); if (discount > 0) { dr.classList.remove('hidden'); document.getElementById('co-disc').textContent = '-' + inr(discount); } else dr.classList.add('hidden');
+      document.getElementById('co-tax').textContent = inr(tax); document.getElementById('co-ship').textContent = shipping === 0 ? 'Complimentary' : inr(shipping); document.getElementById('co-total').textContent = inr(total);
+    }
+    async function submitOrder(e) {
+      e.preventDefault();
+      const { subtotal, discount, tax, shipping, total } = calcTotals();
+      const payMethod = document.querySelector('input[name="co-pay"]:checked').value;
+      if (!state.currentUser) { closeCheckoutModal(); const auth = document.getElementById('auth-modal'); auth.classList.remove('hidden'); auth.classList.add('flex'); showToast('Please sign in before placing an order.'); return; }
+      const res = await FeolApiClient.request('/api/orders', {
+        method: 'POST',
+        body: {
+          customerName: document.getElementById('co-name').value, email: document.getElementById('co-email').value,
+          phone: document.getElementById('co-phone').value, state: document.getElementById('co-state').value,
+          address: document.getElementById('co-address').value,
+          payMethod, vials: [...state.vials], couponCode: state.appliedCoupon?.code || null, items: [...state.cart], subtotal, discount, tax, shipping, total, city: document.getElementById('co-city').value, pin: document.getElementById('co-pin').value
+        }
+      });
+      if (res.status !== 201) return showToast(res.error || 'Order failed.');
+      state.cart = []; state.vials = []; state.appliedCoupon = null; saveCart(); renderCart(); await refreshProducts();
+      closeCheckoutModal(); showInvoice(res.data); showToast(`Order ${res.data.id} confirmed.`);
+    }
+    function showInvoice(o) {
+      document.getElementById('inv-id').textContent = `Reference: ${o.id}`; document.getElementById('inv-date').textContent = 'Issued: ' + o.date; document.getElementById('inv-status').textContent = o.status;
+      document.getElementById('inv-customer').textContent = o.customerName; document.getElementById('inv-address').textContent = o.address + ', ' + o.state; document.getElementById('inv-phone').textContent = o.phone;
+      document.getElementById('inv-pay').textContent = o.payMethod; document.getElementById('inv-vials').textContent = o.vials?.length ? `Vials: ${o.vials.join(', ')}` : '';
+      document.getElementById('inv-items').innerHTML = o.items.map(i => `<tr><td class="py-2">${i.name}</td><td class="py-2 text-center">${i.size}</td><td class="py-2 text-center">${i.qty}</td><td class="py-2 text-right">${inr(i.price * i.qty)}</td></tr>`).join('');
+      document.getElementById('inv-sub').textContent = inr(o.subtotal); document.getElementById('inv-disc').textContent = '-' + inr(o.discount); document.getElementById('inv-disc-row').style.display = o.discount > 0 ? 'flex' : 'none';
+      document.getElementById('inv-tax').textContent = inr(o.tax || 0); document.getElementById('inv-ship').textContent = o.shipping === 0 ? 'Complimentary' : inr(o.shipping); document.getElementById('inv-total').textContent = inr(o.total);
+      const m = document.getElementById('invoice-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeInvoiceModal() { const m = document.getElementById('invoice-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // Auth & Orders
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      document.getElementById('auth-name').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('auth-submit-btn').textContent = mode === 'register' ? 'Create Account' : 'Authenticate';
+      document.getElementById('auth-tab-login').className = mode === 'login' ? 'text-gold border-b border-gold pb-3 -mb-[13px]' : 'text-stone pb-3 -mb-[13px]';
+      document.getElementById('auth-tab-register').className = mode === 'register' ? 'text-gold border-b border-gold pb-3 -mb-[13px]' : 'text-stone pb-3 -mb-[13px]';
+    }
+    async function restoreSession() {
+      const res = await FeolApiClient.request('/api/auth/me');
+      state.currentUser = res.status === 200 ? res.data.user : null;
+      document.getElementById('account-label').textContent = state.currentUser ? state.currentUser.name.split(' ')[0] : 'Account';
+    }
+    function handleAccountClick() { if (!state.currentUser) { const m = document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex'); } else openOrdersDrawer(); }
+    function closeAuthModal() { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function handleAuthSubmit(ev) {
+      ev.preventDefault();
+      const path = state.authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const body = { email: document.getElementById('auth-email').value, password: document.getElementById('auth-pass').value, name: document.getElementById('auth-name').value };
+      const res = await FeolApiClient.request(path, { method: 'POST', body });
+      if (res.error) return showToast(res.error);
+      if (res.data?.needsConfirmation) return showToast(res.data.message || 'Please confirm your email, then sign in.');
+      await restoreSession(); closeAuthModal(); showToast(`Authenticated as ${state.currentUser.name}.`);
+      if (state.currentUser.role === 'admin') openAdminPortal(); else openOrdersDrawer();
+    }
+    function logoutUser() { localStorage.removeItem('FEOL_BEARER_TOKEN'); state.currentUser = null; restoreSession(); closeOrdersDrawer(); showToast('Session cleared.'); }
+    async function openOrdersDrawer() {
+      document.getElementById('my-account-email').textContent = `${state.currentUser.email} · ${state.currentUser.role.toUpperCase()}`;
+      const res = await FeolApiClient.request('/api/orders');
+      const orders = (res.data || []).filter(o => state.currentUser.role === 'admin' || o.email.toLowerCase() === state.currentUser.email.toLowerCase());
+      document.getElementById('my-orders-list').innerHTML = orders.length ? orders.map(o => {
+        const idx = STATUS_STEPS.indexOf(o.status);
+        return `<div class="bg-obsidian border border-gold/20 p-4 rounded-sm space-y-3"><div class="flex justify-between"><div><p class="font-serif text-xl text-gold">${o.id}</p><p class="text-[10px] text-stone">${o.date} · ${o.payMethod}</p></div><span class="font-serif text-lg">${inr(o.total)}</span></div><div class="flex flex-wrap gap-2 text-[9px] uppercase">${STATUS_STEPS.map((s, i) => `<span class="${i <= idx ? 'text-gold' : 'text-stone/50'}">${i <= idx ? '●' : '○'} ${s}</span>`).join('')}</div><button onclick='showInvoice(${JSON.stringify(o).replace(/'/g,"&#39;")})' class="w-full py-2 border border-gold/40 text-[10px] uppercase text-gold rounded-sm">View Commercial Invoice</button></div>`;
+      }).join('') : `<p class="text-center text-stone italic font-serif text-xl py-10">No orders found.</p>`;
+      document.getElementById('orders-drawer').classList.remove('hidden');
+    }
+    function closeOrdersDrawer() { document.getElementById('orders-drawer').classList.add('hidden'); }
+
+    // Admin Portal
+    async function openAdminPortal() {
+      const m = document.getElementById('admin-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      const metrics = await FeolApiClient.request('/api/admin/metrics');
+      if (metrics.error) { closeAdminPortal(); showToast(metrics.error); return; }
+      if (metrics.data) {
+        document.getElementById('kpi-rev').textContent = inr(metrics.data.revenue);
+        document.getElementById('kpi-orders').textContent = metrics.data.ordersCount;
+        document.getElementById('kpi-low').textContent = metrics.data.lowStock;
+        document.getElementById('kpi-cust').textContent = metrics.data.customers;
+      }
+      switchAdminTab(state.adminTab);
+    }
+    function closeAdminPortal() { const m = document.getElementById('admin-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function exportAdminDB() {
+      const res = await FeolApiClient.request('/api/admin/export');
+      const a = document.createElement('a');
+      a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(res.data, null, 2));
+      a.download = 'feol_idb_export.json'; document.body.appendChild(a); a.click(); a.remove();
+      showToast('Database exported.');
+    }
+    async function switchAdminTab(tab) {
+      state.adminTab = tab;
+      document.querySelectorAll('.admin-tab').forEach(b => b.className = b.dataset.atab === tab ? 'admin-tab shrink-0 py-3 text-gold border-b border-gold' : 'admin-tab shrink-0 py-3 text-stone');
+      const c = document.getElementById('admin-content');
+      if (tab === 'orders') {
+        const res = await FeolApiClient.request('/api/orders');
+        c.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-gold/20 text-[10px] uppercase text-gold"><th class="py-3 pr-4">Order</th><th class="py-3 pr-4">Client</th><th class="py-3 pr-4">Total</th><th class="py-3 pr-4">Status</th><th class="py-3 text-right">Invoice</th></tr></thead><tbody class="divide-y divide-gold/10">${(res.data || []).map(o => `<tr><td class="py-3 pr-4 font-semibold">${o.id}<div class="text-[10px] text-stone">${o.date}</div></td><td class="py-3 pr-4">${o.customerName}</td><td class="py-3 pr-4 text-gold font-serif text-base">${inr(o.total)}</td><td class="py-3 pr-4"><select onchange="updateOrderStatusAdmin('${o.id}', this.value)" class="bg-obsidian border border-gold/30 px-2 py-1 rounded-sm text-xs">${STATUS_STEPS.map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td><td class="py-3 text-right"><button onclick='showInvoice(${JSON.stringify(o).replace(/'/g,"&#39;")})' class="px-3 py-1 border border-gold/40 text-[10px] uppercase text-gold rounded-sm">Print</button></td></tr>`).join('')}</tbody></table></div>`;
+      } else if (tab === 'inventory') {
+        c.innerHTML = `<form onsubmit="adminAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-6 p-4 bg-obsidian border border-gold/20 rounded-sm"><input id="np-name" required placeholder="Title" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm" /><select id="np-cat" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm"><option>Extrait de Parfum</option><option>Eau de Parfum</option><option>Discovery Sets</option><option>Home Rituals</option></select><input id="np-price" required type="number" placeholder="50ml ₹" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm" /><input id="np-stock" required type="number" placeholder="Stock" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm" /><button class="bg-gold text-obsidian text-[10px] font-semibold uppercase rounded-sm py-2.5">+ Add</button></form>
+        <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead><tr class="border-b border-gold/20 text-[10px] uppercase text-gold"><th class="py-2 pr-4">Composition</th><th class="py-2 pr-4">Stock</th><th class="py-2 text-right">50ml Price</th></tr></thead><tbody class="divide-y divide-gold/10">${state.products.map(p => { const k = Object.keys(p.prices)[0]; return `<tr><td class="py-3 pr-4">${p.name}</td><td class="py-3 pr-4"><input type="number" min="0" value="${p.stock}" onchange="updateProductAdmin('${p.id}', {stock: parseInt(this.value)||0})" class="w-20 bg-obsidian border border-gold/30 px-2 py-1 rounded-sm" /></td><td class="py-3 text-right"><input type="number" value="${p.prices[k]}" onchange="updatePriceAdmin('${p.id}', '${k}', parseInt(this.value)||0)" class="w-24 bg-obsidian border border-gold/30 px-2 py-1 rounded-sm text-right" /></td></tr>`; }).join('')}</tbody></table></div>`;
+      } else {
+        const res = await FeolApiClient.request('/api/coupons');
+        c.innerHTML = `<form onsubmit="adminAddCoupon(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-6 p-4 bg-obsidian border border-gold/20 rounded-sm"><input id="nc-code" required placeholder="CODE" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs uppercase rounded-sm" /><select id="nc-type" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm"><option value="percent">Percent (%)</option><option value="flat">Fixed (₹)</option></select><input id="nc-val" required type="number" placeholder="Value" class="bg-charcoal border border-gold/20 px-3 py-2 text-xs rounded-sm" /><button class="bg-gold text-obsidian text-[10px] font-semibold uppercase rounded-sm py-2.5">+ Create</button></form><div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${(res.data || []).map(x => `<div class="bg-obsidian border border-gold/25 p-4 rounded-sm flex justify-between"><div><p class="font-serif text-xl text-gold">${x.code}</p><p class="text-[10px] text-stone">${x.type === 'percent' ? x.value + '%' : inr(x.value)} off</p></div><span class="text-[9px] uppercase text-emerald-300">Active</span></div>`).join('')}</div>`;
+      }
+    }
+    async function updateOrderStatusAdmin(id, status) { const r = await FeolApiClient.request(`/api/orders/${id}/status`, { method: 'PATCH', body: { status } }); showToast(r.error || 'Status updated.'); }
+    async function updateProductAdmin(id, patch) { const r = await FeolApiClient.request(`/api/products/${id}`, { method: 'PATCH', body: patch }); if (r.error) return showToast(r.error); await refreshProducts(); showToast('Stock updated.'); }
+    async function updatePriceAdmin(id, key, val) { const p = state.products.find(x => x.id === id); if (!p) return; const prices = { ...p.prices, [key]: val }; const r = await FeolApiClient.request(`/api/products/${id}`, { method: 'PATCH', body: { prices } }); if (r.error) return showToast(r.error); await refreshProducts(); showToast('Price updated.'); }
+    async function adminAddProduct(e) {
+      e.preventDefault(); const name = document.getElementById('np-name').value; const price = parseInt(document.getElementById('np-price').value) || 6500;
+      const r = await FeolApiClient.request('/api/products', { method: 'POST', body: { id: 'feol-' + Date.now(), name, category: document.getElementById('np-cat').value, family: 'Atelier Edition', prices: { '50ml': price, '100ml': Math.round(price * 1.45) }, stock: parseInt(document.getElementById('np-stock').value) || 10, image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85', notes: 'Agarwood · Amber', desc: 'FEOL limited composition.', top: 'Bergamot', heart: 'Rose', base: 'Oud', longevity: 90, sillage: 86 } });
+      if (r.error) return showToast(r.error); await refreshProducts(); switchAdminTab('inventory'); showToast('Edition added.');
+    }
+    async function adminAddCoupon(e) {
+      e.preventDefault();
+      const r = await FeolApiClient.request('/api/coupons', { method: 'POST', body: { code: document.getElementById('nc-code').value.toUpperCase(), type: document.getElementById('nc-type').value, value: parseInt(document.getElementById('nc-val').value) || 10, minOrder: 0, active: true } });
+      if (r.error) return showToast(r.error); switchAdminTab('coupons'); showToast('Privilege created.');
+    }
+
+    (async function boot() {
+      await restoreSession();
+      await refreshProducts();
+      renderCart();
+    })();
+  </script>
+</body>
+</html>

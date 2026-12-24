@@ -1,0 +1,7 @@
+{
+  "name": "feol-haute-parfumerie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@supabase/supabase-js": "^2.89.0" }
+}
