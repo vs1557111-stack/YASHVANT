@@ -906,7 +906,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
         if(name.length<2) return showToast('Please enter your full name.');
         if(password.length<8) return showToast('Password must contain at least 8 characters.');
         if(password!==confirm) return showToast('Passwords do not match.');
-        const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:name}}});
+        const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{emailRedirectTo:'https://feol-luxury-perfume-demo.vercel.app/',data:{full_name:name}}});
         if(error) return showToast(error.message);
         if(!data.session) return showToast('Account created. Please verify your email, then sign in.');
         state.user={email,name,role:'customer'}; updateFeolAccountUI(state.user);
@@ -922,7 +922,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     async function feolResetPassword() {
       const email=document.getElementById('auth-email').value.trim().toLowerCase();
       if(!email) return showToast('Enter your email address first.');
-      const {error}=await window.feolSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+      const {error}=await window.feolSupabase.auth.resetPasswordForEmail(email,{redirectTo:'https://feol-luxury-perfume-demo.vercel.app/'});
       if(error) return showToast(error.message);
       showToast('Password reset instructions sent if the account exists.');
     }
