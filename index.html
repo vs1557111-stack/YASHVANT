@@ -116,10 +116,10 @@
   <div class="bg-surface border-b border-line text-[10px] tracking-[0.2em] uppercase text-muted py-2 px-4 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="bridge-status-text">Live Supabase Database · Connected</span>
+      <span id="bridge-status-text">Welcome to FEOL · The art of fine fragrance</span>
     </div>
     <div class="flex items-center gap-3">
-      <span class="text-gold">Bengaluru Atelier · INR (₹)</span>
+      <span class="text-gold">FEOL Haute Parfumerie · INR (₹)</span>
       <span class="hidden sm:inline">Complimentary Dispatch above ₹4,999</span>
     </div>
   </div>
@@ -172,7 +172,7 @@
         <span class="text-gold">THE FEOL EXPERIENCE</span>
         <div class="flex items-center gap-3">
           <button onclick="openQuizModal()" class="text-muted hover:text-gold">Scent Finder</button>
-          <span id="sf-order-badge" class="text-emerald-300">0 Active Orders</span>
+          <span id="sf-order-badge" class="text-emerald-300">Find your signature scent</span>
         </div>
       </div>
 
@@ -693,7 +693,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       state.orders = orders.data || [];
       const badge = document.getElementById('sf-order-badge');
       if (badge) badge.textContent = 'Discover your next signature scent';
-      document.getElementById('bridge-status-text').textContent = 'FEOL Customer Store · Connected';
+      document.getElementById('bridge-status-text').textContent = 'Welcome to FEOL · The art of fine fragrance';
       renderStorefrontProducts();
       renderCart();
     }
