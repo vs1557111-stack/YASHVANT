@@ -53,7 +53,7 @@
   <div class="bg-surface border-b border-line text-[10px] tracking-[0.2em] uppercase text-muted py-2 px-4 flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
       <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="bridge-status-text">Bridge: Browser IndexedDB API · Live Sync Active</span>
+      <span id="bridge-status-text">Live Supabase Database · Connected</span>
     </div>
     <div class="flex items-center gap-3">
       <span class="text-gold">Bengaluru Atelier · INR (₹)</span>
@@ -79,9 +79,27 @@
       <!-- Right Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button onclick="openBackendHub('console')" class="px-2.5 sm:px-3 py-2 border border-line hover:border-champagne text-[10px] uppercase tracking-widest text-gold rounded-sm whitespace-nowrap">API Hub</button>
-        <button onclick="openAuthModal()" class="px-2.5 sm:px-3 py-2 border border-line hover:border-gold text-[10px] uppercase tracking-widest text-ivory rounded-sm whitespace-nowrap">
-          <span id="account-label">Sign In</span>
-        </button>
+        <div class="relative" id="account-menu-wrap">
+          <button id="account-menu-trigger" onclick="toggleAccountMenu()" aria-expanded="false" class="px-2.5 sm:px-3 py-1.5 border border-line hover:border-gold text-left text-ivory rounded-sm whitespace-nowrap min-w-[112px]">
+            <span class="block text-[9px] text-muted normal-case tracking-normal">Hello, <span id="account-greeting">sign in</span></span>
+            <span class="block text-[10px] uppercase tracking-widest font-semibold">Account &amp; Lists <span class="text-gold">⌄</span></span>
+          </button>
+          <div id="account-menu" class="hidden absolute right-0 top-full mt-2 w-64 bg-surface border border-gold/35 shadow-2xl rounded-sm p-4 z-[80]">
+            <div id="account-menu-guest">
+              <button onclick="openAuthModal('signin')" class="w-full py-2.5 bg-gold text-obsidian text-[11px] font-semibold uppercase tracking-widest rounded-sm">Sign in</button>
+              <p class="text-center text-[10px] text-muted mt-3">New to FEOL? <button onclick="openAuthModal('signup')" class="text-gold underline underline-offset-2">Create your account</button></p>
+            </div>
+            <div id="account-menu-user" class="hidden">
+              <p class="text-[10px] uppercase tracking-widest text-gold">Signed in</p>
+              <p id="account-menu-name" class="text-sm text-ivory mt-1 break-words"></p>
+              <p id="account-menu-email" class="text-[10px] text-muted mt-1 break-words"></p>
+              <div class="border-t border-line mt-3 pt-3 space-y-2">
+                <button onclick="closeAccountMenu();openAuthModal('signin')" class="block w-full text-left text-xs text-ivory hover:text-gold">Account details</button>
+                <button onclick="feolSignOut()" class="block w-full text-left text-xs text-gold hover:text-ivory">Sign out</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <button onclick="openCart()" class="relative px-3 py-2 bg-elevated border border-gold/40 hover:border-gold text-[10px] uppercase tracking-widest text-ivory rounded-sm flex items-center gap-1.5">
           <span>Bag</span>
           <span id="bag-count" class="px-1.5 py-0.5 bg-gold text-obsidian rounded-full font-semibold text-[9px]">0</span>
@@ -333,19 +351,42 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- Auth Modal (PBKDF2-SHA256 + Bearer Token)                             -->
-  <!-- ===================================================================== -->
+  <!-- FEOL customer sign-in / registration -->
   <div id="auth-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4">
     <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
-    <form onsubmit="handleAuthSubmit(event)" class="relative z-10 bg-surface border border-gold/35 max-w-md w-full p-6 rounded-sm space-y-4">
-      <div class="flex justify-between items-center"><h3 class="font-serif text-2xl">FEOL Client Registry</h3><button type="button" onclick="closeAuthModal()" class="text-muted">✕</button></div>
-      <input id="auth-email" required type="email" placeholder="Email" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
-      <input id="auth-pass" required type="password" placeholder="Passphrase" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
-      <button class="w-full py-3 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm">Authenticate</button>
-      <button type="button" onclick="registerFeolAccount()" class="w-full py-2 border border-gold/40 text-gold text-xs uppercase tracking-widest rounded-sm">Create customer account</button>
-      
-    </form>
+    <section class="relative z-10 bg-surface border border-gold/35 max-w-md w-full p-6 sm:p-7 rounded-sm shadow-2xl">
+      <div class="flex justify-between items-start mb-5">
+        <div><p class="text-[9px] uppercase tracking-[0.25em] text-gold">FEOL · Haute Parfumerie</p><h3 id="auth-title" class="font-serif text-3xl mt-1">Sign in</h3><p id="auth-subtitle" class="text-[11px] text-muted mt-1">Welcome back. Access your FEOL account.</p></div>
+        <button type="button" onclick="closeAuthModal()" aria-label="Close" class="text-muted hover:text-ivory text-xl">✕</button>
+      </div>
+      <div class="grid grid-cols-2 border border-line rounded-sm p-1 mb-5 gap-1">
+        <button id="auth-tab-signin" type="button" onclick="setAuthMode('signin')" class="py-2 text-[10px] uppercase tracking-widest rounded-sm bg-gold text-obsidian font-semibold">Sign in</button>
+        <button id="auth-tab-signup" type="button" onclick="setAuthMode('signup')" class="py-2 text-[10px] uppercase tracking-widest rounded-sm text-muted hover:text-ivory">Create account</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label for="auth-name" class="block text-[10px] uppercase tracking-widest text-muted mb-1.5">Full name</label>
+          <input id="auth-name" type="text" autocomplete="name" placeholder="Your full name" class="w-full bg-obsidian border border-line px-3 py-3 text-xs rounded-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label for="auth-email" class="block text-[10px] uppercase tracking-widest text-muted mb-1.5">Email address</label>
+          <input id="auth-email" required type="email" autocomplete="email" placeholder="you@example.com" class="w-full bg-obsidian border border-line px-3 py-3 text-xs rounded-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label for="auth-pass" class="block text-[10px] uppercase tracking-widest text-muted mb-1.5">Password</label>
+          <input id="auth-pass" required minlength="8" type="password" autocomplete="current-password" placeholder="At least 8 characters" class="w-full bg-obsidian border border-line px-3 py-3 text-xs rounded-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div id="auth-confirm-wrap" class="hidden">
+          <label for="auth-confirm" class="block text-[10px] uppercase tracking-widest text-muted mb-1.5">Confirm password</label>
+          <input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Enter password again" class="w-full bg-obsidian border border-line px-3 py-3 text-xs rounded-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div id="auth-forgot-wrap" class="text-right">
+          <button type="button" onclick="feolResetPassword()" class="text-[10px] text-gold hover:text-gold-soft underline underline-offset-2">Forgot password?</button>
+        </div>
+        <button id="auth-submit" class="w-full py-3.5 bg-gold text-obsidian text-[11px] font-semibold uppercase tracking-widest rounded-sm hover:bg-gold-soft">Sign in securely</button>
+      </form>
+      <p id="auth-footnote" class="text-[10px] leading-relaxed text-muted text-center mt-4">Your account is protected with secure authentication.</p>
+    </section>
   </div>
 
   <!-- ===================================================================== -->
@@ -810,32 +851,90 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     }
     function closeInvoice() { const m = document.getElementById('invoice-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
-    // Auth
-    function openAuthModal() { const m = document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
-    function closeAuthModal() { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function fillAuth(e, p) { document.getElementById('auth-email').value = e; document.getElementById('auth-pass').value = p; }
+    // FEOL account menu and Supabase authentication
+    window.feolAuthMode = 'signin';
+    function toggleAccountMenu() {
+      const menu=document.getElementById('account-menu'); const trigger=document.getElementById('account-menu-trigger');
+      const opening=menu.classList.contains('hidden'); menu.classList.toggle('hidden');
+      trigger.setAttribute('aria-expanded',String(opening));
+    }
+    function closeAccountMenu() {
+      const menu=document.getElementById('account-menu'); const trigger=document.getElementById('account-menu-trigger');
+      if(menu) menu.classList.add('hidden'); if(trigger) trigger.setAttribute('aria-expanded','false');
+    }
+    function updateFeolAccountUI(user) {
+      const signedIn=!!user;
+      const greeting=document.getElementById('account-greeting');
+      const guest=document.getElementById('account-menu-guest');
+      const member=document.getElementById('account-menu-user');
+      const label=document.getElementById('account-menu-name');
+      const email=document.getElementById('account-menu-email');
+      if(greeting) greeting.textContent=signedIn ? (user.name||'there').split(' ')[0] : 'sign in';
+      if(guest) guest.classList.toggle('hidden',signedIn);
+      if(member) member.classList.toggle('hidden',!signedIn);
+      if(label) label.textContent=user?.name||'FEOL customer';
+      if(email) email.textContent=user?.email||'';
+    }
+    function openAuthModal(mode='signin') {
+      closeAccountMenu(); setAuthMode(mode);
+      const m=document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuthModal() { const m=document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function setAuthMode(mode) {
+      window.feolAuthMode=mode==='signup'?'signup':'signin';
+      const signup=window.feolAuthMode==='signup';
+      document.getElementById('auth-title').textContent=signup?'Create your FEOL account':'Sign in';
+      document.getElementById('auth-subtitle').textContent=signup?'Create an account to save your details and manage your orders.':'Welcome back. Access your FEOL account.';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden',!signup);
+      document.getElementById('auth-confirm-wrap').classList.toggle('hidden',!signup);
+      document.getElementById('auth-forgot-wrap').classList.toggle('hidden',signup);
+      document.getElementById('auth-name').required=signup;
+      document.getElementById('auth-confirm').required=signup;
+      document.getElementById('auth-pass').autocomplete=signup?'new-password':'current-password';
+      document.getElementById('auth-submit').textContent=signup?'Create account':'Sign in securely';
+      document.getElementById('auth-tab-signin').className='py-2 text-[10px] uppercase tracking-widest rounded-sm '+(signup?'text-muted hover:text-ivory':'bg-gold text-obsidian font-semibold');
+      document.getElementById('auth-tab-signup').className='py-2 text-[10px] uppercase tracking-widest rounded-sm '+(signup?'bg-gold text-obsidian font-semibold':'text-muted hover:text-ivory');
+    }
+    function fillAuth(email,password) { document.getElementById('auth-email').value=email; document.getElementById('auth-pass').value=password; }
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const email=document.getElementById('auth-email').value.trim().toLowerCase();
       const password=document.getElementById('auth-pass').value;
+      if(window.feolAuthMode==='signup') {
+        const name=document.getElementById('auth-name').value.trim();
+        const confirm=document.getElementById('auth-confirm').value;
+        if(name.length<2) return showToast('Please enter your full name.');
+        if(password.length<8) return showToast('Password must contain at least 8 characters.');
+        if(password!==confirm) return showToast('Passwords do not match.');
+        const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:name}}});
+        if(error) return showToast(error.message);
+        if(!data.session) return showToast('Account created. Please verify your email, then sign in.');
+        state.user={email,name,role:'customer'}; updateFeolAccountUI(state.user);
+        closeAuthModal(); await syncAllData(); showToast('Welcome to FEOL, '+name.split(' ')[0]+'.');
+        return;
+      }
       const {data,error}=await window.feolSupabase.auth.signInWithPassword({email,password});
       if(error) return showToast(error.message);
       const name=data.user.user_metadata?.full_name||email.split('@')[0];
-      state.user={email,name,role:'customer'};
-      document.getElementById('account-label').textContent=name.split(' ')[0];
+      state.user={email,name,role:'customer'}; updateFeolAccountUI(state.user);
       closeAuthModal(); await syncAllData(); showToast('Signed in successfully.');
     }
-    async function registerFeolAccount(){
+    async function feolResetPassword() {
       const email=document.getElementById('auth-email').value.trim().toLowerCase();
-      const password=document.getElementById('auth-pass').value;
-      if(password.length<8) return showToast('Use a password with at least 8 characters.');
-      const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:email.split('@')[0]}}});
+      if(!email) return showToast('Enter your email address first.');
+      const {error}=await window.feolSupabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
       if(error) return showToast(error.message);
-      if(!data.session) return showToast('Check your email to verify your account, then sign in.');
-      state.user={email,name:email.split('@')[0],role:'customer'};
-      document.getElementById('account-label').textContent=state.user.name;
-      closeAuthModal(); await syncAllData(); showToast('Account created.');
+      showToast('Password reset instructions sent if the account exists.');
     }
+    async function feolSignOut() {
+      const {error}=await window.feolSupabase.auth.signOut();
+      if(error) return showToast(error.message);
+      state.user=null; updateFeolAccountUI(null); closeAccountMenu(); await syncAllData(); showToast('You have signed out.');
+    }
+    document.addEventListener('click',event=>{
+      const wrap=document.getElementById('account-menu-wrap');
+      if(wrap&&!wrap.contains(event.target)) closeAccountMenu();
+    });
 
 
     // Operations OS
@@ -974,8 +1073,8 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     (async function boot() {
       await seedDB(false);
       const {data:auth}=await window.feolSupabase.auth.getSession();
-      if(auth?.session){const u=auth.session.user;state.user={email:u.email,name:u.user_metadata?.full_name||u.email.split('@')[0],role:'customer'};document.getElementById('account-label').textContent=state.user.name.split(' ')[0];}
-      window.feolSupabase.auth.onAuthStateChange((_event,session)=>{if(!session){state.user=null;document.getElementById('account-label').textContent='Account';}else{state.user={email:session.user.email,name:session.user.user_metadata?.full_name||session.user.email.split('@')[0],role:'customer'};document.getElementById('account-label').textContent=state.user.name.split(' ')[0];}});
+      if(auth?.session){const u=auth.session.user;state.user={email:u.email,name:u.user_metadata?.full_name||u.email.split('@')[0],role:'customer'};updateFeolAccountUI(state.user);}else{updateFeolAccountUI(null);}
+      window.feolSupabase.auth.onAuthStateChange((_event,session)=>{if(!session){state.user=null;updateFeolAccountUI(null);}else{state.user={email:session.user.email,name:session.user.user_metadata?.full_name||session.user.email.split('@')[0],role:'customer'};updateFeolAccountUI(state.user);}});
       await syncAllData();
     })();
   </script>
