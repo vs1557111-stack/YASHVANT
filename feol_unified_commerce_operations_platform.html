@@ -107,7 +107,7 @@
         <div class="relative z-10 text-center max-w-2xl mx-auto px-5 py-12">
           <p class="text-[10px] tracking-[0.3em] uppercase text-gold mb-3">Bengaluru · Small-Batch Extraits</p>
           <h1 class="font-serif text-4xl sm:text-6xl font-light leading-tight mb-4">The Architecture <span class="italic text-gold">of Scent</span></h1>
-          <p class="text-xs sm:text-sm text-ivory/80 font-light mb-6">Macerated for ninety days with Kannauj botanicals, Mysore sandalwood, and aged agarwood. Instant Pincode check, UPI/NEFT/Card settlement, and live dispatch tracking.</p>
+          <p class="text-xs sm:text-sm text-ivory/80 font-light mb-6">Macerated for ninety days with Kannauj botanicals, Mysore sandalwood, and aged agarwood. Pincode verification, secure order placement, and Cash on Delivery.</p>
           <div class="flex flex-wrap justify-center gap-3">
             <a href="#sf-catalogue" class="px-7 py-3 bg-gold text-obsidian text-[10.5px] font-semibold uppercase tracking-[0.2em] rounded-sm hover:bg-gold-soft">Browse Catalogue</a>
             <button onclick="openQuizModal()" class="px-7 py-3 border border-gold/60 text-ivory text-[10.5px] uppercase tracking-[0.2em] rounded-sm hover:border-gold hover:text-gold">Scent Consultation</button>
@@ -243,7 +243,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- Checkout Modal (Pincode Check, UPI/Card/NetBanking/Cheque-NEFT/COD)  -->
+  <!-- Checkout Modal (Pincode Check and Cash on Delivery)  -->
   <!-- ===================================================================== -->
   <div id="checkout-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-5">
     <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/85 backdrop-blur-sm"></div>
@@ -270,14 +270,8 @@
           </select>
         </div>
         <div class="pt-2">
-          <p class="text-[10px] uppercase tracking-widest text-gold mb-2">Settlement Method</p>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="UPI / QR" checked class="accent-[#C9A96E]" />UPI / QR</label>
-            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Card" class="accent-[#C9A96E]" />Card</label>
-            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="NetBanking" class="accent-[#C9A96E]" />NetBanking</label>
-            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Cheque/NEFT" class="accent-[#C9A96E]" />Cheque/NEFT</label>
-            <label class="flex items-center gap-2 p-2.5 bg-obsidian border border-line rounded-sm cursor-pointer"><input type="radio" name="co-pay" value="Cash on Delivery" class="accent-[#C9A96E]" />COD</label>
-          </div>
+          <p class="text-[10px] uppercase tracking-widest text-gold mb-2">Payment Method</p>
+          <div class="bg-obsidian border border-gold/40 rounded-sm p-3 text-xs flex items-center gap-2"><input type="radio" name="co-pay" value="Cash on Delivery" checked required class="accent-[#C9A96E]" /> <span class="text-ivory">Cash on Delivery (COD)</span></div>
         </div>
       </div>
       <div class="lg:col-span-5 bg-obsidian border border-line p-4 rounded-sm flex flex-col justify-between space-y-4">
