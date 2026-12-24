@@ -136,6 +136,32 @@
     @media(max-width:760px){.feol-signature-story{grid-template-columns:1fr;gap:4px;margin:0 0 44px;padding:34px 24px 26px}.feol-story-copy h2{font-size:54px}.feol-bottle-stage{min-height:330px}.feol-bottle-art{height:335px;width:270px}.feol-bottle-caption{bottom:1px}}
     @media(prefers-reduced-motion:reduce){.feol-bottle-art{animation:none}}
 
+  
+    /* FEOL photographic campaign system */
+    .feol-campaign-film{position:relative;min-height:clamp(390px,54vw,650px);margin:0 clamp(8px,2vw,24px) 72px;overflow:hidden;background:#17130e;color:#fff}
+    .feol-campaign-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.78) contrast(1.06)}
+    .feol-campaign-film:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,8,7,.78),rgba(9,8,7,.18) 72%),linear-gradient(0deg,rgba(9,8,7,.42),transparent 55%)}
+    .feol-film-copy{position:absolute;z-index:2;left:clamp(24px,8vw,110px);top:50%;transform:translateY(-50%);max-width:510px}
+    .feol-film-copy .eyebrow{font-size:9px;letter-spacing:.32em;color:#e2c58f;margin-bottom:22px}
+    .feol-film-copy h2{font:400 clamp(48px,6.5vw,88px)/.91 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em;margin:0 0 22px}
+    .feol-film-copy p{max-width:390px;font-size:12px;line-height:2;color:rgba(255,255,255,.78);margin-bottom:28px}
+    .feol-film-copy a{display:inline-flex;align-items:center;gap:22px;border-bottom:1px solid #d4b57c;padding:0 0 10px;font-size:9px;letter-spacing:.22em;color:#f6ead4}
+    .feol-photo-gallery{margin:0 clamp(8px,2vw,24px) 72px}
+    .feol-gallery-heading{text-align:center;margin-bottom:28px}
+    .feol-gallery-heading p{font-size:9px;letter-spacing:.3em;color:#c9a96e;margin-bottom:12px}
+    .feol-gallery-heading h2{font:400 clamp(40px,5vw,66px)/.95 'Cormorant Garamond',Georgia,serif;color:#f1e8d9}
+    .feol-gallery-grid{display:grid;grid-template-columns:1.12fr .88fr .88fr;gap:13px}
+    .feol-gallery-card{position:relative;min-height:clamp(250px,34vw,460px);overflow:hidden;background:#171512}
+    .feol-gallery-card img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1);filter:saturate(.78)}
+    .feol-gallery-card:hover img{transform:scale(1.045)}
+    .feol-gallery-card:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(0deg,rgba(8,7,6,.68),transparent)}
+    .feol-gallery-caption{position:absolute;z-index:2;left:22px;bottom:22px;color:#fff}
+    .feol-gallery-caption span{display:block;font-size:8px;letter-spacing:.23em;color:#e0c28d;margin-bottom:8px}
+    .feol-gallery-caption strong{font:400 28px/1 'Cormorant Garamond',Georgia,serif}
+    .feol-bottle-photo{width:min(100%,390px);height:390px;object-fit:cover;position:relative;z-index:1;box-shadow:0 26px 55px rgba(45,34,18,.28);filter:saturate(.78)}
+    @media(max-width:760px){.feol-campaign-film{margin:0 0 44px;min-height:560px}.feol-film-copy{left:24px;right:24px;max-width:430px}.feol-gallery-grid{grid-template-columns:1fr 1fr}.feol-gallery-card:first-child{grid-column:1/-1;min-height:390px}.feol-gallery-card{min-height:245px}.feol-photo-gallery{margin:0 0 46px}.feol-bottle-photo{height:330px;width:270px}}
+    @media(prefers-reduced-motion:reduce){.feol-gallery-card img{transition:none}}
+
   </style>
 
 </head>
@@ -232,32 +258,23 @@
         </div>
         <div class="feol-bottle-stage" aria-label="Original FEOL architectural perfume bottle illustration">
           <div class="feol-stage-glow"></div>
-          <svg class="feol-bottle-art" viewBox="0 0 360 470" role="img" aria-label="A sculptural rectangular FEOL perfume bottle with faceted shoulders and a champagne-gold cap">
-            <defs>
-              <linearGradient id="feolGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf5" stop-opacity=".96"/><stop offset=".28" stop-color="#c9bda5" stop-opacity=".52"/><stop offset=".58" stop-color="#f8f1df" stop-opacity=".88"/><stop offset="1" stop-color="#88785d" stop-opacity=".68"/></linearGradient>
-              <linearGradient id="feolGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e4b9"/><stop offset=".48" stop-color="#b58c4e"/><stop offset="1" stop-color="#f2dba7"/></linearGradient>
-              <linearGradient id="feolLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7a56d" stop-opacity=".35"/><stop offset="1" stop-color="#9c7138" stop-opacity=".72"/></linearGradient>
-              <filter id="feolShadow" x="-40%" y="-30%" width="180%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
-            </defs>
-            <ellipse cx="180" cy="423" rx="105" ry="18" fill="#000" opacity=".34" filter="url(#feolShadow)"/>
-            <path d="M146 66 L214 66 L220 105 L244 127 L258 153 L258 375 Q258 397 236 401 L124 401 Q102 397 102 375 L102 153 L116 127 L140 105 Z" fill="url(#feolGlass)" stroke="#f6e8c9" stroke-opacity=".82" stroke-width="2"/>
-            <path d="M115 158 L245 158 L245 370 Q245 385 230 388 L130 388 Q115 385 115 370 Z" fill="url(#feolLiquid)" opacity=".86"/>
-            <path d="M140 105 L220 105 L244 127 L258 153 L102 153 L116 127 Z" fill="#d9c9a9" fill-opacity=".35" stroke="#fff7e5" stroke-opacity=".58"/>
-            <path d="M124 168 L124 360" stroke="#fff" stroke-opacity=".58" stroke-width="5" stroke-linecap="round"/>
-            <path d="M236 174 L236 360" stroke="#fff" stroke-opacity=".24" stroke-width="2" stroke-linecap="round"/>
-            <path d="M145 64 L215 64 L211 36 L149 36 Z" fill="url(#feolGold)" stroke="#f5e5c4" stroke-width="1.5"/>
-            <path d="M149 36 L156 20 L204 20 L211 36 Z" fill="url(#feolGold)" stroke="#f5e5c4" stroke-width="1.5"/>
-            <path d="M157 20 L203 20 L199 11 L161 11 Z" fill="#f1dfb7"/>
-            <rect x="136" y="222" width="88" height="82" rx="1" fill="#171612" fill-opacity=".9" stroke="#d2b47e" stroke-opacity=".9"/>
-            <text x="180" y="254" text-anchor="middle" fill="#f4ead6" font-family="Georgia,serif" font-size="25" letter-spacing="5">FEOL</text>
-            <path d="M157 267 H203" stroke="#c9a96e" stroke-width="1"/>
-            <text x="180" y="283" text-anchor="middle" fill="#d8c6a4" font-family="Arial,sans-serif" font-size="6.5" letter-spacing="2.4">HAUTE PARFUMERIE</text>
-            <path d="M102 153 L116 127 L140 105 L146 66" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="2"/>
-            <path d="M258 153 L244 127 L220 105 L214 66" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2"/>
-          </svg>
+          <img class="feol-bottle-photo" src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=88" alt="Luxury glass perfume bottle photographed in warm natural light" loading="lazy" />
           <span class="feol-bottle-caption">THE FEOL SIGNATURE · SCULPTED GLASS</span>
         </div>
       </section>
+
+      <section class="feol-campaign-film" aria-label="FEOL fragrance campaign film">
+        <video autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1800&q=88">
+          <source src="https://videos.pexels.com/video-files/6621359/6621359-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+        </video>
+        <div class="feol-film-copy">
+          <p class="eyebrow">THE FEOL CAMPAIGN · AN OLFACTORY SIGNATURE</p>
+          <h2>Leave a trace<br>of <em>elegance.</em></h2>
+          <p>Considered notes, tactile details and a presence that lingers. Discover a fragrance wardrobe composed for every expression of you.</p>
+          <a href="#sf-catalogue">EXPLORE THE FRAGRANCES <span>↗</span></a>
+        </div>
+      </section>
+
 
       <!-- Catalogue Controls -->
       <div id="sf-catalogue" class="p-4 sm:p-6 space-y-6">
@@ -280,7 +297,28 @@
 
         <div id="sf-product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5"></div>
       </div>
-      <div class="feol-editorial-strip" aria-label="The FEOL experience">
+      
+      <section class="feol-photo-gallery" aria-label="FEOL fragrance editorial photography">
+        <div class="feol-gallery-heading">
+          <p>THE WORLD OF FEOL</p>
+          <h2>Fragrance, in every detail.</h2>
+        </div>
+        <div class="feol-gallery-grid">
+          <article class="feol-gallery-card">
+            <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1400&q=88" alt="Perfume bottle in a refined editorial still life" loading="lazy" />
+            <div class="feol-gallery-caption"><span>01 · THE OBJECT</span><strong>Made to be held.</strong></div>
+          </article>
+          <article class="feol-gallery-card">
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=88" alt="Fresh botanical flowers in natural light" loading="lazy" />
+            <div class="feol-gallery-caption"><span>02 · THE NOTES</span><strong>Nature, distilled.</strong></div>
+          </article>
+          <article class="feol-gallery-card">
+            <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=88" alt="Luxury fragrance bottle detail" loading="lazy" />
+            <div class="feol-gallery-caption"><span>03 · THE RITUAL</span><strong>A lasting impression.</strong></div>
+          </article>
+        </div>
+      </section>
+<div class="feol-editorial-strip" aria-label="The FEOL experience">
         <div class="feol-editorial-item"><span class="feol-editorial-number">01</span><div><strong>Considered compositions</strong><span>Distinctive fragrance profiles, thoughtfully brought together.</span></div></div>
         <div class="feol-editorial-item"><span class="feol-editorial-number">02</span><div><strong>Made to be remembered</strong><span>Layered character and a signature that stays with you.</span></div></div>
         <div class="feol-editorial-item"><span class="feol-editorial-number">03</span><div><strong>Delivered with care</strong><span>Enter your PIN at checkout to find your delivery area.</span></div></div>
