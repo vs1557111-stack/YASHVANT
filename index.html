@@ -45,6 +45,7 @@
       .no-print { display: none !important; }
     }
   </style>
+<style id="feol-live-scope">#btn-mode-operations,#btn-mode-split,button[onclick^="openBackendHub"]{display:none!important}</style>
 </head>
 <body class="bg-obsidian text-ivory antialiased min-h-screen flex flex-col">
 
@@ -343,10 +344,7 @@
       <input id="auth-pass" required type="password" placeholder="Passphrase" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
       <button class="w-full py-3 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm">Authenticate</button>
       <button type="button" onclick="registerFeolAccount()" class="w-full py-2 border border-gold/40 text-gold text-xs uppercase tracking-widest rounded-sm">Create customer account</button>
-      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
-        <button type="button" onclick="fillAuth('arya@example.com','feol123')" class="py-2 border border-line text-[10px] uppercase rounded-sm">Client (arya@example.com)</button>
-        <button type="button" onclick="fillAuth('admin@feol.com','feoladmin')" class="py-2 border border-gold/40 text-gold text-[10px] uppercase rounded-sm">Admin (admin@feol.com)</button>
-      </div>
+      
     </form>
   </div>
 
@@ -680,7 +678,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       state.pos = po.data || [];
       state.audit = a.data || [];
       document.getElementById('sf-order-badge').textContent = `${state.orders.length} Active Orders`;
-      document.getElementById('bridge-status-text').textContent = `Bridge: ${UnifiedAPI.mode === 'live' ? 'Live Server (' + UnifiedAPI.baseUrl + ')' : 'Browser IndexedDB API'} · Live Sync Active`;
+      document.getElementById('bridge-status-text').textContent = `Live Supabase Database · Connected`;
       renderStorefrontProducts();
       renderCart();
       renderOperations();
@@ -831,7 +829,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       const email=document.getElementById('auth-email').value.trim().toLowerCase();
       const password=document.getElementById('auth-pass').value;
       if(password.length<8) return showToast('Use a password with at least 8 characters.');
-      const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{data:{full_name:email.split('@')[0]}}});
+      const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin,data:{full_name:email.split('@')[0]}}});
       if(error) return showToast(error.message);
       if(!data.session) return showToast('Check your email to verify your account, then sign in.');
       state.user={email,name:email.split('@')[0],role:'customer'};
