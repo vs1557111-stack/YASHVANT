@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FEOL — Unified Commerce &amp; Operations Platform (Bengaluru)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.feolSupabase = window.supabase.createClient("https://vwhwkbxkjclyydafpjaz.supabase.co","sb_publishable_X8rjkNnOlXEt03NjKVGaBg_MgeaBeQL");</script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -339,6 +342,7 @@
       <input id="auth-email" required type="email" placeholder="Email" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
       <input id="auth-pass" required type="password" placeholder="Passphrase" class="w-full bg-obsidian border border-line px-3 py-2.5 text-xs rounded-sm" />
       <button class="w-full py-3 bg-gold text-obsidian text-xs font-semibold uppercase tracking-widest rounded-sm">Authenticate</button>
+      <button type="button" onclick="registerFeolAccount()" class="w-full py-2 border border-gold/40 text-gold text-xs uppercase tracking-widest rounded-sm">Create customer account</button>
       <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
         <button type="button" onclick="fillAuth('arya@example.com','feol123')" class="py-2 border border-line text-[10px] uppercase rounded-sm">Client (arya@example.com)</button>
         <button type="button" onclick="fillAuth('admin@feol.com','feoladmin')" class="py-2 border border-gold/40 text-gold text-[10px] uppercase rounded-sm">Admin (admin@feol.com)</button>
@@ -563,22 +567,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function seedDB(force = false) {
-      const db = await openDB();
-      const cnt = await new Promise(r => { const q = db.transaction('products', 'readonly').objectStore('products').count(); q.onsuccess = () => r(q.result); });
-      if (cnt > 0 && !force) return;
-      const stores = ['products', 'orders', 'batches', 'materials', 'purchaseOrders', 'auditLog', 'users'];
-      const tx = db.transaction(stores, 'readwrite');
-      if (force) stores.forEach(s => tx.objectStore(s).clear());
-      SEED_PRODUCTS.forEach(p => tx.objectStore('products').put(p));
-      SEED_BATCHES.forEach(b => tx.objectStore('batches').put(b));
-      SEED_MATERIALS.forEach(m => tx.objectStore('materials').put(m));
-      SEED_POS.forEach(po => tx.objectStore('purchaseOrders').put(po));
-      tx.objectStore('users').put({ email: 'arya@example.com', name: 'Arya Nair', role: 'customer', salt: 'feol_s1', hash: await pbkdf2Hash('feol123', 'feol_s1') });
-      tx.objectStore('users').put({ email: 'admin@feol.com', name: 'FEOL Director', role: 'admin', salt: 'feol_s2', hash: await pbkdf2Hash('feoladmin', 'feol_s2') });
-      tx.objectStore('auditLog').put({ id: 'AUD-' + Date.now(), at: new Date().toISOString(), role: 'System', action: 'DB_READY', entity: DB_NAME, details: 'Bengaluru unified database initialised.' });
-      await new Promise(r => { tx.oncomplete = r; });
-    }
+    async function seedDB(force = false) { return; }
 
     const UnifiedAPI = {
       mode: localStorage.getItem('FEOL_API_MODE') || 'bridge', // 'bridge' | 'live'
@@ -590,89 +579,32 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
       broadcast(type, payload) { if (bc) bc.postMessage({ type, payload, at: Date.now() }); },
 
       async request(path, { method = 'GET', body = null } = {}) {
-        if (this.mode === 'live') {
-          try {
-            const resp = await fetch(this.baseUrl + path, {
-              method,
-              headers: { 'Content-Type': 'application/json', ...(localStorage.getItem('FEOL_TOKEN') ? { Authorization: 'Bearer ' + localStorage.getItem('FEOL_TOKEN') } : {}) },
-              body: body ? JSON.stringify(body) : undefined,
-              signal: AbortSignal.timeout(1600)
-            });
-            const data = await resp.json();
-            return { status: resp.status, source: 'live', data };
-          } catch {
-            // Automatic fallback to IndexedDB bridge if offline
+        const sb = window.feolSupabase;
+        try {
+          if (path === '/api/health') return {status:200,source:'supabase',data:{ok:true,service:'FEOL Supabase'}};
+          if (path === '/api/products' && method === 'GET') {
+            const {data,error}=await sb.from('products').select('*').eq('is_active',true).order('sort_order');
+            if(error) throw error;
+            return {status:200,source:'supabase',data:(data||[]).map(p=>({id:p.slug,name:p.name,notes:p.metadata?.notes||p.description||'',family:p.metadata?.family||p.category||'FEOL Collection',category:p.category||'all',image:p.images?.[0]||'',stock:p.stock_quantity,prices:p.metadata?.prices||{[String(p.size_ml||50)+'ml']:Number(p.price_paise)/100}}))};
           }
-        }
-        return this._bridge(path, method, body);
-      },
-
-      async _bridge(path, method, body) {
-        if (path === '/api/health') return { status: 200, source: 'bridge', data: { ok: true, city: 'Bengaluru', bridge: 'IndexedDB' } };
-        if (path === '/api/products') return { status: 200, source: 'bridge', data: await this._all('products') };
-        if (path === '/api/orders' && method === 'GET') { const list = await this._all('orders'); list.sort((a, b) => b.id.localeCompare(a.id)); return { status: 200, source: 'bridge', data: list }; }
-        if (path === '/api/orders' && method === 'POST') {
-          const db = await openDB();
-          const tx = db.transaction(['products', 'orders'], 'readwrite');
-          const pStore = tx.objectStore('products');
-          for (const it of body.items || []) {
-            const p = await new Promise(r => { const q = pStore.get(it.id); q.onsuccess = () => r(q.result); });
-            if (!p || p.stock < it.qty) { tx.abort(); return { status: 409, source: 'bridge', data: { error: 'Insufficient stock for ' + it.name } }; }
-            p.stock -= it.qty;
-            pStore.put(p);
+          if(path==='/api/orders' && method==='GET'){
+            const {data,error}=await sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}).limit(100);
+            if(error) throw error;
+            return {status:200,source:'supabase',data:(data||[]).map(o=>({id:o.order_number,date:o.created_at?.slice(0,10),status:o.order_status,awb:'',customerName:o.customer_name,address:[o.shipping_address?.address,o.shipping_address?.city,o.shipping_address?.state,o.shipping_address?.pin].filter(Boolean).join(', '),payMethod:'Cash on Delivery',total:Number(o.total_paise)/100,email:o.customer_email,phone:o.customer_phone}))};
           }
-          const order = { id: 'FEOL-2026-' + Math.floor(1000 + Math.random() * 8999), date: new Date().toISOString().slice(0, 10), status: 'Confirmed', awb: '', ...body };
-          tx.objectStore('orders').put(order);
-          await new Promise(r => { tx.oncomplete = r; });
-          await this.audit('Storefront', 'ORDER_CREATED', order.id, `${order.customerName} · ₹${order.total}`);
-          this.broadcast('ORDER_CREATED', order);
-          return { status: 201, source: 'bridge', data: order };
-        }
-        if (path.match(/^\/api\/orders\/.+\/status$/) && method === 'PATCH') {
-          const id = path.split('/')[3];
-          const ord = await this._get('orders', id);
-          if (!ord) return { status: 404, source: 'bridge', data: { error: 'Not found' } };
-          const next = { ...ord, ...body };
-          await this._put('orders', next);
-          await this.audit('Operations', 'ORDER_STATUS_SYNC', id, `${next.status} ${next.awb ? '· AWB ' + next.awb : ''}`);
-          this.broadcast('ORDER_UPDATED', next);
-          return { status: 200, source: 'bridge', data: next };
-        }
-        if (path === '/api/integrations/razorpay/create-order') {
-          const rzp = { id: 'order_feol_' + Math.random().toString(36).slice(2, 10), currency: 'INR', amountPaise: Math.round((body?.amount || 0) * 100), status: 'created' };
-          await this.audit('Integration', 'RAZORPAY_ORDER', rzp.id, `₹${body?.amount || 0}`);
-          return { status: 201, source: 'bridge', data: rzp };
-        }
-        if (path === '/api/integrations/shiprocket/create-shipment') {
-          const ship = { awb: 'FEOLAWB' + Math.floor(100000 + Math.random() * 899999), courier: body?.courier || 'BlueDart Air', status: 'AWB_ASSIGNED' };
-          await this.audit('Integration', 'SHIPROCKET_AWB', ship.awb, ship.courier);
-          return { status: 201, source: 'bridge', data: ship };
-        }
-        if (path === '/api/integrations/webhooks/simulate') {
-          await this.audit('Webhook', 'HMAC_VERIFIED', body?.orderId || 'FEOL-TEST', body?.event || 'payment.captured');
-          return { status: 200, source: 'bridge', data: { verified: true, event: body?.event || 'payment.captured' } };
-        }
-        if (path === '/api/ops/batches') return { status: 200, source: 'bridge', data: await this._all('batches') };
-        if (path === '/api/ops/materials') return { status: 200, source: 'bridge', data: await this._all('materials') };
-        if (path === '/api/ops/purchase-orders') return { status: 200, source: 'bridge', data: await this._all('purchaseOrders') };
-        if (path.match(/^\/api\/ops\/purchase-orders\/.+\/receive$/)) {
-          const poId = path.split('/')[4];
-          const db = await openDB();
-          const tx = db.transaction(['purchaseOrders', 'materials'], 'readwrite');
-          const poStore = tx.objectStore('purchaseOrders');
-          const matStore = tx.objectStore('materials');
-          const po = await new Promise(r => { const q = poStore.get(poId); q.onsuccess = () => r(q.result); });
-          if (!po || po.status === 'Received') return { status: 409, source: 'bridge', data: { error: 'Already received' } };
-          const mat = await new Promise(r => { const q = matStore.get(po.materialId); q.onsuccess = () => r(q.result); });
-          if (mat) { mat.stockQty = Number((mat.stockQty + Number(po.qty)).toFixed(2)); matStore.put(mat); }
-          po.status = 'Received'; poStore.put(po);
-          await new Promise(r => { tx.oncomplete = r; });
-          await this.audit('Warehouse Ops', 'PO_RECEIVED', poId, `+${po.qty} -> ${po.materialName}`);
-          this.broadcast('STOCK_UPDATED', po);
-          return { status: 200, source: 'bridge', data: po };
-        }
-        if (path === '/api/audit') { const list = await this._all('auditLog'); list.sort((a, b) => b.at.localeCompare(a.at)); return { status: 200, source: 'bridge', data: list }; }
-        return { status: 404, source: 'bridge', data: { error: 'Route not found' } };
+          if(path==='/api/orders' && method==='POST'){
+            const {data:sessionData}=await sb.auth.getSession();
+            if(!sessionData?.session) return {status:401,source:'supabase',data:{error:'Create an account or sign in before placing your order.'}};
+            const parts=String(body.address||'').split(',').map(x=>x.trim());
+            const payload={customerName:body.customerName,phone:body.phone,address:parts[0]||'',city:parts[1]||'',state:parts[2]||'',pin:body.pincode,payMethod:'Cash on Delivery',couponCode:body.couponCode||null,vials:body.vials||[],items:(body.items||[]).map(i=>({id:i.id,size:i.size,qty:i.qty}))};
+            const {data,error}=await sb.rpc('feol_create_cod_order',{p_payload:payload});
+            if(error) throw error;
+            return {status:201,source:'supabase',data:{id:data.order_number,date:data.created_at?.slice(0,10)||new Date().toISOString().slice(0,10),status:data.order_status,awb:'',customerName:data.customer_name,address:body.address,payMethod:'Cash on Delivery',total:Number(data.total_paise)/100}};
+          }
+          if(path==='/api/audit' || path==='/api/ops/batches' || path==='/api/ops/materials' || path==='/api/ops/purchase-orders') return {status:200,source:'supabase',data:[]};
+          if(path==='/api/orders' && method==='PATCH') throw new Error('Unsupported operation.');
+          throw new Error('This operation is not enabled on the live FEOL backend.');
+        } catch(e) { return {status:e?.code==='PGRST301'?401:400,source:'supabase',data:{error:e.message||'Request failed'}}; }
       }
     };
 
@@ -757,7 +689,7 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     function renderStorefrontProducts() {
       const q = (document.getElementById('sf-search').value || '').toLowerCase();
       const cat = document.getElementById('sf-category').value;
-      const list = state.products.filter(p => (cat === 'all' || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || p.notes.toLowerCase().includes(q)));
+      const list = state.products.filter(p => (cat === 'all' || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || String(p.notes||'').toLowerCase().includes(q)));
       document.getElementById('sf-product-grid').innerHTML = list.map(p => {
         const sz = Object.keys(p.prices).includes('50ml') ? '50ml' : Object.keys(p.prices)[0];
         return `<article class="bg-surface border border-line rounded-sm overflow-hidden flex flex-col">
@@ -854,28 +786,20 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
 
     async function submitStorefrontOrder(e) {
       e.preventDefault();
-      const { sub, disc, tax, ship, total } = calcCart();
-      const payMethod = document.querySelector('input[name="co-pay"]:checked').value;
-      if (payMethod !== 'Cash on Delivery') {
-        await UnifiedAPI.request('/api/integrations/razorpay/create-order', { method: 'POST', body: { amount: total } });
-      }
-      const res = await UnifiedAPI.request('/api/orders', {
-        method: 'POST',
-        body: {
-          customerName: document.getElementById('co-name').value,
-          email: document.getElementById('co-email').value,
-          phone: document.getElementById('co-phone').value,
-          pincode: document.getElementById('co-pincode').value,
-          address: `${document.getElementById('co-address').value}, ${document.getElementById('co-city').value}, ${document.getElementById('co-state').value} - ${document.getElementById('co-pincode').value}`,
-          payMethod, vials: [...state.vials], items: [...state.cart], subtotal: sub, discount: disc, tax, shipping: ship, total
-        }
-      });
-      if (res.status !== 201) return showToast(res.data?.error || 'Order failed.');
-      state.cart = []; state.vials = []; state.coupon = null; localStorage.setItem('FEOL_CART', '[]');
-      closeCheckoutModal();
-      await syncAllData();
-      openInvoice(res.data);
-      showToast(`Order ${res.data.id} synced to Operations.`);
+      const {sub,disc,tax,ship,total}=calcCart();
+      const payMethod=document.querySelector('input[name="co-pay"]:checked')?.value||'Cash on Delivery';
+      if(payMethod!=='Cash on Delivery') return showToast('Only Cash on Delivery is available.');
+      const res=await UnifiedAPI.request('/api/orders',{method:'POST',body:{
+        customerName:document.getElementById('co-name').value,
+        email:document.getElementById('co-email').value,
+        phone:document.getElementById('co-phone').value,
+        pincode:document.getElementById('co-pincode').value,
+        address:`${document.getElementById('co-address').value}, ${document.getElementById('co-city').value}, ${document.getElementById('co-state').value} - ${document.getElementById('co-pincode').value}`,
+        payMethod:'Cash on Delivery',couponCode:state.coupon,vials:[...state.vials],items:[...state.cart]
+      }});
+      if(res.status!==201) return showToast(res.data?.error||'Order could not be placed.');
+      state.cart=[];state.vials=[];state.coupon=null;localStorage.setItem('FEOL_CART','[]');
+      closeCheckoutModal();await syncAllData();openInvoice(res.data);showToast('Order '+res.data.id+' confirmed in FEOL.');
     }
 
     function openInvoice(o) {
@@ -894,18 +818,27 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
     function fillAuth(e, p) { document.getElementById('auth-email').value = e; document.getElementById('auth-pass').value = p; }
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim().toLowerCase();
-      const pass = document.getElementById('auth-pass').value;
-      const u = await UnifiedAPI._get('users', email);
-      if (!u || (await pbkdf2Hash(pass, u.salt)) !== u.hash) return showToast('Invalid credentials.');
-      const tok = 'feol_bearer_' + Math.random().toString(36).slice(2, 12);
-      localStorage.setItem('FEOL_TOKEN', tok);
-      state.user = { email: u.email, name: u.name, role: u.role };
-      document.getElementById('account-label').textContent = u.name.split(' ')[0];
-      closeAuthModal();
-      showToast(`Signed in as ${u.name}.`);
-      if (u.role === 'admin') setViewMode('split');
+      const email=document.getElementById('auth-email').value.trim().toLowerCase();
+      const password=document.getElementById('auth-pass').value;
+      const {data,error}=await window.feolSupabase.auth.signInWithPassword({email,password});
+      if(error) return showToast(error.message);
+      const name=data.user.user_metadata?.full_name||email.split('@')[0];
+      state.user={email,name,role:'customer'};
+      document.getElementById('account-label').textContent=name.split(' ')[0];
+      closeAuthModal(); await syncAllData(); showToast('Signed in successfully.');
     }
+    async function registerFeolAccount(){
+      const email=document.getElementById('auth-email').value.trim().toLowerCase();
+      const password=document.getElementById('auth-pass').value;
+      if(password.length<8) return showToast('Use a password with at least 8 characters.');
+      const {data,error}=await window.feolSupabase.auth.signUp({email,password,options:{data:{full_name:email.split('@')[0]}}});
+      if(error) return showToast(error.message);
+      if(!data.session) return showToast('Check your email to verify your account, then sign in.');
+      state.user={email,name:email.split('@')[0],role:'customer'};
+      document.getElementById('account-label').textContent=state.user.name;
+      closeAuthModal(); await syncAllData(); showToast('Account created.');
+    }
+
 
     // Operations OS
     function switchOpsRole(r) { state.opsRole = r; renderOperations(); showToast(`Ops role: ${r}`); }
@@ -1042,6 +975,9 @@ CREATE TABLE IF NOT EXISTS ops_audit_log (id TEXT PRIMARY KEY, at_iso TEXT NOT N
 
     (async function boot() {
       await seedDB(false);
+      const {data:auth}=await window.feolSupabase.auth.getSession();
+      if(auth?.session){const u=auth.session.user;state.user={email:u.email,name:u.user_metadata?.full_name||u.email.split('@')[0],role:'customer'};document.getElementById('account-label').textContent=state.user.name.split(' ')[0];}
+      window.feolSupabase.auth.onAuthStateChange((_event,session)=>{if(!session){state.user=null;document.getElementById('account-label').textContent='Account';}else{state.user={email:session.user.email,name:session.user.user_metadata?.full_name||session.user.email.split('@')[0],role:'customer'};document.getElementById('account-label').textContent=state.user.name.split(' ')[0];}});
       await syncAllData();
     })();
   </script>
